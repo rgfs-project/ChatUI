@@ -10,8 +10,8 @@ Guiding principle: the workspace belongs to the user; the model provider is repl
 | ------------------------------- | --------------------------------- | --------------------------------------------------------------- |
 | Node.js                         | 24.21.0 LTS (`.nvmrc`, `engines`) | Runs `server/main.ts` directly via built-in type stripping      |
 | React / React DOM               | 19.3.0                            |                                                                 |
-| React Router (Framework Mode)   | 8.4.0                             | `ssr: true`. v8 is the current major; see "Deviations"          |
-| Vite                            | 8.3.1                             | Rolldown-based; builds both the browser and SSR bundles         |
+| React Router (Framework Mode)   | 8.5.5                             | `ssr: true`. v8 is the current major; see "Deviations"          |
+| Vite                            | 8.4.4                             | Rolldown-based; builds both the browser and SSR bundles         |
 | Express                         | 5.2.1                             | Native async error handling                                     |
 | TypeScript                      | 6.0.3                             | Newest version supported by typescript-eslint (TS 7 is not yet) |
 | Zod                             | 4.6.5                             | Request and response DTO schemas (server only)                  |
@@ -21,6 +21,13 @@ Guiding principle: the workspace belongs to the user; the model provider is repl
 | Vitest / Supertest / Playwright | 5.0 / 7.3 / 1.63                  | Playwright drives the `verify` hydration checks                 |
 
 All versions are pinned exactly in `package.json` and locked in `package-lock.json`.
+
+- **Installing:** `npm ci` is the supported path and works from the lockfile. A
+  bare `npm install` currently crashes in npm 10.9.9's peer-set resolution
+  (`Cannot read properties of null (reading 'edgesOut')`) while it rebuilds this
+  graph from scratch; the lockfile was regenerated with `--legacy-peer-deps`
+  because of that npm bug, not because these peers disagree. Prefer
+  `npm install --legacy-peer-deps` if the lock has to be rebuilt by hand.
 
 ## Rendering model: SSR from the first commit
 
@@ -1115,7 +1122,7 @@ All runtime JS/CSS/icons are built into `build/client` and served from the ChatU
 
 ## Deviations from the written specification
 
-- **React Router 8.4 instead of 7.** The project owner asked for the latest dependencies. v8 is the direct successor with the same Framework Mode SSR, route modules and `@react-router/express` adapter. Its breaking changes (ESM-only packages, always-on middleware, `RouterContextProvider` for load context, Node ≥ 22.22, React ≥ 19.2.7) don't affect the required architecture.
+- **React Router 8.5.5 instead of 7.** The project owner asked for the latest dependencies. v8 is the direct successor with the same Framework Mode SSR, route modules and `@react-router/express` adapter. Its breaking changes (ESM-only packages, always-on middleware, `RouterContextProvider` for load context, Node ≥ 22.22, React ≥ 19.2.7) don't affect the required architecture. 8.5.5 rather than 8.4.0 fixes two advisories that affect this server: an unauthenticated SSR denial of service through route-manifest path expansion (GHSA-2rq8-3rm6-2w8f) and prototype pollution in the vendored turbo-stream deserializer (GHSA-qhgm-jj2j-75wj).
 - **Node 24 LTS instead of 22.x.** The spec allows a newer supported LTS; 24.21.0 is the current Active LTS.
 - **TypeScript 6.0.3 instead of 7.0.** typescript-eslint (required for type-aware linting) supports `<6.1`.
 - **Phase order and scope** follow `docs/ROADMAP.md` (the package is partly outdated). Phase 7 runs as 7a (core chat) and 7b (settings appearance, auth and status pages, demo). Visual tokens and an automated measurement audit start in 7a rather than Phase 18; the accent is orange (the project owner's choice) instead of a monochrome palette.

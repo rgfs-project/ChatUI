@@ -41,9 +41,13 @@ ChatUI is a self-hosted, multi-user chat front end for llama.cpp. Its users are 
 
 ## Dependencies
 
-- `npm audit --omit=dev` (production tree): **0 vulnerabilities** on 2026-10-30. CI runs `npm audit --audit-level=high` on every push.
-- **Update policy:** releases are adopted once they are at least 14 days old, unless they fix an advisory that affects ChatUI. Patched in this phase: `react` / `react-dom` 19.3.1, `express` 5.3.0, `pino` 10.4.0.
-- Newer releases not yet adopted, because they are under 14 days old: `react-router` 8.5.1, `@tanstack/react-query` 5.105.0, `katex` 0.19.1, `lucide-react` 1.65.0. Major upgrades (`typescript` 7, `@types/node` 26) are out of scope.
+- `npm audit --omit=dev` (production tree): **0 vulnerabilities**, re-checked after the December dependency pass. CI runs `npm audit --audit-level=high` on every push.
+- **Update policy:** releases are adopted once they are at least 14 days old, unless they fix an advisory that affects ChatUI. Advisories that do affect it override the age rule, and did here:
+  - `react-router` 8.4.0 → **8.5.5** (all four `@react-router/*` packages together): unauthenticated denial of service via unbounded route-manifest path expansion during SSR document rendering (GHSA-2rq8-3rm6-2w8f) and prototype pollution through the vendored turbo-stream deserializer (GHSA-qhgm-jj2j-75wj). Both were reachable from the public surface, so this was not deferrable.
+  - `vite` 8.3.5 → **8.4.4** (development dependency): network-exposed dev-server remote code execution (GHSA-p4f5-76q4-ffq7). The production server never runs Vite, but `npm run dev` does.
+  - `argon2` 0.45.1 → **0.45.3**: the 0.45.1 publish is deprecated upstream for generating invalid password hashes. Password storage is the one place where this is unacceptable, so it was taken regardless of age.
+- **Remaining findings, accepted:** the development tree still reports moderate `minimatch` ReDoS advisories (glob matching inside the lint toolchain). They are dev-only, unreachable from the running server, and need a major bump of the ESLint chain. The `npm audit --omit=dev` gate, which is the one that matters for a deployment, stays at zero.
+- Major upgrades (`typescript` 7, `@types/node` 26) are out of scope.
 
 ## Exceptions
 

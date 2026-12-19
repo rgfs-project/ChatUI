@@ -65,7 +65,8 @@ test("rich text pastes as Markdown and can be undone; plain text pastes as is", 
   );
   expect(await page.evaluate(() => (window as { pwned?: number }).pwned)).toBeUndefined();
   // Inserted through the editing commands, so the browser's undo removes it.
-  await page.keyboard.press("Control+z");
+  // ControlOrMeta maps to Cmd on macOS, where Control+z is not undo.
+  await page.keyboard.press("ControlOrMeta+z");
   await expect(message).toHaveValue("");
   // Plain text is left to the browser: the event is not cancelled.
   const cancelled = await page.evaluate(() => {

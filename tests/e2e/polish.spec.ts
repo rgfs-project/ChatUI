@@ -134,7 +134,9 @@ test.describe("keyboard only", () => {
     await page.keyboard.press("Enter");
     await expect(page.getByRole("menuitem", { name: "Add photos and files" })).toBeFocused();
     await page.keyboard.press("Enter");
-    await chooser;
+    // A native file dialog takes the keyboard: dismiss it, or the keys below
+    // never reach the page (macOS opens a real dialog; Linux runs headless).
+    await (await chooser).setFiles([]);
     // Settings from the account menu, and back.
     await page.getByRole("button", { name: /^Account:/ }).focus();
     await page.keyboard.press("Enter");
