@@ -1,8 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import "./profile.css";
-import { Camera, Check, ImageUp, Shapes, Trash2 } from "lucide-react";
+import { Camera, ImageUp, Trash2 } from "lucide-react";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { PHOTO_SHAPES, type PhotoShape } from "@shared/photo-shapes";
 import type { ProfileDto, ProfileStats } from "@shared/profile";
 import { useChat } from "../chat/chat-context";
 import { apiJson } from "../lib/api";
@@ -11,27 +10,19 @@ import { profileQuery } from "../lib/query/queries";
 import { useUi } from "../lib/ui-context";
 import { PhotoDialog } from "../profile/photo-dialog";
 import { Avatar } from "../ui/avatar";
-import { Menu, MenuItem, MenuLabel, MenuSeparator } from "../ui/menu";
+import { Menu, MenuItem, MenuSeparator } from "../ui/menu";
 import { PageHeader } from "../ui/page-header";
 import { useToast } from "../ui/toast";
 
 export const handle = { kind: "page" };
 
-const SHAPE_LABEL: Record<PhotoShape, string> = {
-  circle: "Circle",
-  flower: "Flower",
-  rounded: "Rounded square",
-  oval: "Oval",
-  cookie: "Cookie",
-};
-
 const WEEKDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const DAY_MS = 86_400_000;
 
 /**
- * Profile (Phase 12b): your photo and its shape, counts and streaks, a year
- * of daily activity and a few observations, all computed on the server from
- * your own conversations in your time zone.
+ * Profile: your photo, counts and streaks, a year of daily activity and a few
+ * observations, all computed on the server from your own conversations in
+ * your time zone.
  */
 export default function Profile() {
   const { userId, username, role } = useChat();
@@ -113,23 +104,6 @@ export default function Profile() {
               {profile?.photoVersion ? "Change photo" : "Upload photo"}
             </MenuItem>
             <MenuSeparator />
-            <MenuLabel>
-              <Shapes size={14} aria-hidden /> Shape
-            </MenuLabel>
-            {PHOTO_SHAPES.map((shape) => (
-              <MenuItem
-                key={shape}
-                icon={profile?.shape === shape ? <Check size={16} aria-hidden /> : <span />}
-                onSelect={() => {
-                  void update(
-                    apiJson<ProfileDto>("/api/profile", { method: "PATCH", json: { shape } }),
-                    "Shape saved.",
-                  );
-                }}
-              >
-                {SHAPE_LABEL[shape]}
-              </MenuItem>
-            ))}
             {profile?.photoVersion ? (
               <>
                 <MenuSeparator />

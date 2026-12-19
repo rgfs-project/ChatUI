@@ -1,3 +1,15 @@
+/*
+ * Base layer: the document, the type, the focus ring, and the four primitives
+ * every screen is built from (button, icon button, text field, link button).
+ *
+ * Affordance is explicit, because radius and elevation are not available:
+ *   rest      surface fill + 1px border (--border-control, which clears 3:1)
+ *   hover     the fill steps one surface level, the border does not change
+ *   pressed   the fill steps two levels
+ *   focus     2px outline in the accent, offset 2px, in both themes
+ *   selected  accent-tinted fill + 1px accent border (+ a 2px accent bar on rows)
+ *   disabled  muted text and a dashed border, never colour alone
+ */
 *,
 *::before,
 *::after {
@@ -11,7 +23,7 @@ body {
 }
 
 body {
-  background: var(--bg);
+  background: var(--page);
   color: var(--text);
   font-family: var(--font-ui);
   font-size: var(--text-body);
@@ -49,9 +61,16 @@ a {
   color: inherit;
 }
 
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
 :focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline: var(--focus-ring) solid var(--focus);
+  outline-offset: var(--focus-offset);
 }
 
 /* A menu trigger that got focus back after a pointer-opened menu closed. */
@@ -71,6 +90,82 @@ a {
   border: 0;
 }
 
+/* ── Button ── */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--control-height-lg);
+  padding: 0 var(--space-4);
+  border: var(--border-width) solid var(--border-control);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-medium);
+  line-height: var(--lh-ui);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--motion) var(--ease);
+}
+
+.button:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.button:active:not(:disabled) {
+  background: var(--surface-pressed);
+}
+
+.button:disabled {
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+.button-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.button-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.button-primary:active:not(:disabled) {
+  background: var(--accent-pressed);
+}
+
+.button-primary:disabled {
+  border-color: var(--border-control);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+.button-danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--danger-text);
+}
+
+.button-danger:hover:not(:disabled) {
+  background: var(--danger-hover);
+}
+
+.button-danger:active:not(:disabled) {
+  background: var(--danger-pressed);
+}
+
+.button-danger:disabled {
+  border-color: var(--border-control);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+/* ── Icon button ──
+ * A glyph defines these, not a border: square, with its border and fill
+ * arriving on hover, press and focus so the hit area is visible whenever the
+ * control is in play. The glyph itself keeps 4.5:1 against its surface. */
 .icon-button {
   display: inline-flex;
   flex: none;
@@ -79,73 +174,65 @@ a {
   width: var(--icon-button);
   height: var(--icon-button);
   padding: 0;
-  border: 0;
-  border-radius: var(--radius-row);
+  border: var(--border-width) solid transparent;
   background: transparent;
   color: var(--text-secondary);
+  transition:
+    background-color var(--motion) var(--ease),
+    border-color var(--motion) var(--ease);
 }
 
-.pill-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 16px;
-  border: 1px solid var(--pill-border);
-  border-radius: var(--radius-pill);
-  background: var(--pill-bg);
+.icon-button:hover:not(:disabled) {
+  border-color: var(--border-control);
+  background: var(--surface-hover);
   color: var(--text);
-  font-size: 14px;
-  font-weight: var(--weight-medium);
-  line-height: 20px;
-  text-decoration: none;
-  white-space: nowrap;
 }
 
-.pill-primary {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--bg);
+.icon-button:active:not(:disabled) {
+  background: var(--surface-pressed);
 }
 
-.pill-danger {
-  border-color: var(--danger-fill);
-  background: var(--danger-fill);
-  color: #ffffff;
+.icon-button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--accent);
 }
 
-.pill-button:disabled {
-  opacity: 0.5;
+.icon-button:disabled {
+  border-style: dashed;
+  border-color: var(--border-control);
+  color: var(--text-muted);
 }
 
-/* Every single-line field is a pill, like the buttons, search fields and composer. */
+/* ── Text field ── */
 .text-field {
   width: 100%;
-  height: 40px;
-  padding: 0 16px;
-  border: 1px solid var(--pill-border);
-  border-radius: var(--radius-pill);
-  background: var(--composer-bg);
+  height: var(--control-height-lg);
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--border-control);
+  background: var(--surface);
   font-size: var(--text-ui);
 }
 
-/* Fields show focus on their frame, like the composer and search fields. */
-.text-field:focus-visible {
-  border-color: var(--text-tertiary);
-  outline: none;
+.text-field::placeholder {
+  color: var(--text-muted);
 }
 
 textarea.text-field {
   height: auto;
-  padding: 10px 16px;
-  border-radius: 16px;
-  line-height: 20px;
+  padding: var(--space-2) var(--space-3);
+  line-height: var(--lh-ui);
   resize: vertical;
 }
 
-.text-field::placeholder {
-  color: var(--text-tertiary);
+/* Native selects keep their own arrow, drawn in the current theme. */
+select.text-field,
+.native-select {
+  padding-right: var(--space-6);
+  appearance: none;
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right var(--space-3) center;
 }
 
 /* Native checkboxes take the accent colour, like the switches. */
@@ -161,40 +248,34 @@ input[type="checkbox"]:not(.switch) {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--text);
+  color: var(--accent);
   font: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
 }
 
+.link-button:hover {
+  text-decoration-thickness: 2px;
+}
+
 .form-error {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--danger);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 kbd {
-  padding: 2px 8px;
-  border: 1px solid var(--pill-border);
-  border-radius: 6px;
+  padding: 2px var(--space-2);
+  border: var(--border-width) solid var(--border-control);
+  background: var(--surface);
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: var(--text-sub);
 }
 
-/*
- * Focus states that meet WCAG 2.2 non-text contrast (Phase 18). Menu items
- * highlight with a subtle background; keyboard focus adds a ring. Fields that
- * draw their own frame show focus on the frame.
- */
+/* Menu items focus on their own row: the ring is drawn inside the item. */
 .menu-item[data-highlighted]:focus-visible,
 .slash-option.is-active:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
-}
-
-.composer:focus-within,
-.msg-editor:focus-within,
-.settings-search:focus-within {
-  border-color: var(--text-tertiary);
+  outline: var(--focus-ring) solid var(--focus);
+  outline-offset: calc(-1 * var(--focus-ring));
 }

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { base, hydrated, signIn } from "./helpers.ts";
 
 test.describe("appearance", () => {
-  test("theme, accent and sizes apply at once and are rendered by the server next time", async ({
+  test("theme and sizes apply at once and are rendered by the server next time", async ({
     page,
   }) => {
     await signIn(page, "/settings/appearance");
@@ -11,25 +11,23 @@ test.describe("appearance", () => {
     await expect(html).toHaveAttribute("data-theme", "system");
     await page.getByRole("radio", { name: "Dark" }).check({ force: true });
     await expect(html).toHaveAttribute("data-theme", "dark");
-    await page.getByRole("radio", { name: "Green" }).check({ force: true });
-    await expect(html).toHaveAttribute("data-accent", "green");
+    // One accent, blue, in both themes: there is no picker to change it (D-06).
+    await expect(html).toHaveAttribute("data-accent", "blue");
+    await expect(page.getByRole("radio", { name: "Green" })).toHaveCount(0);
     await page.getByLabel("Interface text size").selectOption("16");
     await expect(html).toHaveAttribute("data-ui-size", "16");
     await page.getByRole("switch", { name: "Reduce motion" }).check();
     await expect(html).toHaveAttribute("data-motion", "reduce");
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bg).toBe("rgb(0, 0, 0)");
+    expect(bg).toBe("rgb(14, 16, 18)");
     // The next document arrives with the choice already applied (no flash).
     const doc = await (await page.request.get(`${base()}/chat/new`)).text();
-    expect(doc).toMatch(
-      /<html[^>]*data-theme="dark"[^>]*data-accent="green"[^>]*data-ui-size="16"/,
-    );
+    expect(doc).toMatch(/<html[^>]*data-theme="dark"[^>]*data-accent="blue"[^>]*data-ui-size="16"/);
     await page.reload();
     await hydrated(page);
     await expect(html).toHaveAttribute("data-theme", "dark");
     // Restore the defaults for the other tests in this run.
     await page.getByRole("radio", { name: "System" }).check({ force: true });
-    await page.getByRole("radio", { name: "Orange" }).check({ force: true });
     await page.getByLabel("Interface text size").selectOption("14");
     await page.getByRole("switch", { name: "Reduce motion" }).uncheck();
     await expect(html).toHaveAttribute("data-theme", "system");

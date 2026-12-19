@@ -12,7 +12,7 @@ export function ExportAll() {
       label="Export data"
       hint="A ZIP archive of your chats, files, files from replies, memories, suggestions and settings. Your password and sessions are not included."
     >
-      <a className="pill-button" href="/api/export" download data-testid="export-all">
+      <a className="button" href="/api/export" download data-testid="export-all">
         <Download size={16} aria-hidden />
         Export
       </a>
@@ -47,7 +47,7 @@ export function ImportData() {
       />
       <button
         type="button"
-        className="pill-button"
+        className="button"
         onClick={() => {
           picker.current?.click();
         }}

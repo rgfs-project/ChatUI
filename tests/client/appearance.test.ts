@@ -19,11 +19,11 @@ describe("appearance cookie", () => {
     expect(parseAppearance(serializeAppearance(a))).toEqual(a);
   });
 
-  it("defaults to the system theme, orange, 14/12 and system motion", () => {
+  it("defaults to the system theme, the blue accent, 14/12 and system motion", () => {
     expect(parseAppearance(undefined)).toEqual(DEFAULT_APPEARANCE);
     expect(DEFAULT_APPEARANCE).toMatchObject({
       theme: "system",
-      accent: "orange",
+      accent: "blue",
       uiSize: 14,
       codeSize: 12,
     });

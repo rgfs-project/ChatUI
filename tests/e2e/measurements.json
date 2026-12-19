@@ -1,72 +1,72 @@
 {
-  "$comment": "Reference measurements (rebuild plan §5–7), CSS px at 1920×1080; accent is the plan's orange option (user choice, Phase 7a). Every UI gate keeps this audit green; change a value only with a reason in the phase report. Phase 18: secondary and tertiary text darkened (light) / lightened (dark) for WCAG AA contrast.",
+  "$comment": "Reference measurements for the flat and square visual language (D-06): white panels on a pale grey page, 1px hairlines, --chui-radius fixed at 0 and no shadow tokens, one blue accent in both themes. CSS px at 1920x1080. Every UI gate keeps this audit green; change a value only with a reason in the phase report.",
   "boxes": [
     {
       "name": "sidebar",
       "selector": "nav.sidebar",
-      "width": 340
+      "width": 276
     },
     {
       "name": "sidebar header",
       "selector": ".sidebar-head",
-      "height": 52,
+      "height": 56,
       "css": {
-        "padding": "0px 7px 0px 16px"
+        "padding": "0px 8px 0px 16px"
       }
     },
     {
       "name": "sidebar icon button",
       "selector": ".sidebar-head .icon-button",
-      "width": 36,
-      "height": 36,
+      "width": 32,
+      "height": 32,
       "css": {
-        "border-radius": "999px"
+        "border-radius": "0px"
       }
     },
     {
       "name": "new chat row",
       "selector": ".side-row.new-chat",
-      "width": 328,
-      "height": 35,
+      "width": 259,
+      "height": 34,
       "css": {
-        "padding": "6px 10px",
-        "border-radius": "999px",
+        "padding": "0px 8px 0px 10px",
+        "border-radius": "0px",
         "gap": "8px"
       }
     },
     {
       "name": "section label",
       "selector": ".side-label",
-      "width": 328,
-      "height": 35,
+      "width": 259,
+      "height": 34,
       "css": {
-        "padding": "6px 10px",
-        "border-radius": "999px",
-        "font-size": "14px",
-        "line-height": "18px",
+        "padding": "0px 8px 0px 10px",
+        "border-radius": "0px",
+        "font-size": "12px",
+        "line-height": "16px",
         "font-weight": "600"
       }
     },
     {
       "name": "chat row",
       "selector": ".chat-row",
-      "width": 328,
-      "height": 35
+      "width": 259,
+      "height": 34
     },
     {
       "name": "sidebar footer",
       "selector": ".sidebar-foot",
-      "height": 64,
+      "height": 65,
       "css": {
-        "padding": "6px",
-        "gap": "12px"
+        "padding": "8px",
+        "gap": "8px"
       }
     },
     {
       "name": "profile row",
       "selector": ".profile-row",
-      "width": 328,
-      "height": 52
+      "width": 259,
+      "height": 48
     },
     {
       "name": "avatar",
@@ -75,8 +75,7 @@
       "height": 32,
       "css": {
         "font-size": "11px",
-        "font-weight": "600",
-        "background-color": "rgb(142, 99, 166)"
+        "font-weight": "600"
       }
     },
     {
@@ -91,27 +90,27 @@
       "name": "brand",
       "selector": ".brand",
       "css": {
-        "font-size": "18px",
-        "line-height": "24px",
+        "font-size": "17px",
+        "line-height": "22px",
         "font-weight": "600"
       }
     },
     {
       "name": "header",
       "selector": ".chat-header",
-      "height": 52,
+      "height": 56,
       "css": {
-        "padding": "0px 7px",
-        "gap": "4px"
+        "padding": "0px 12px 0px 24px",
+        "gap": "12px"
       }
     },
     {
       "name": "header icon button",
       "selector": ".header-end .icon-button",
-      "width": 36,
-      "height": 36,
+      "width": 32,
+      "height": 32,
       "css": {
-        "border-radius": "999px"
+        "border-radius": "0px"
       }
     },
     {
@@ -119,17 +118,17 @@
       "selector": ".thread",
       "width": 768,
       "css": {
-        "padding-top": "52px"
+        "padding-top": "56px"
       }
     },
     {
       "name": "composer",
       "selector": ".composer",
       "width": 768,
-      "height": 52,
+      "height": 56,
       "css": {
-        "border-radius": "26px",
-        "padding": "7px",
+        "border-radius": "0px",
+        "padding": "8px",
         "gap": "4px",
         "border-top-width": "1px"
       }
@@ -140,50 +139,51 @@
       "css": {
         "font-size": "16px",
         "line-height": "26px",
-        "padding": "5px 4px"
+        "padding": "5px 8px"
       }
     },
     {
       "name": "composer + button",
       "selector": ".composer-plus",
-      "width": 36,
-      "height": 36
+      "width": 32,
+      "height": 32
     },
     {
       "name": "header title",
       "selector": ".header-title",
       "css": {
-        "font-size": "18px",
-        "line-height": "24px",
-        "font-weight": "400"
+        "font-size": "14px",
+        "line-height": "20px",
+        "font-weight": "500"
       }
     },
     {
       "name": "send button",
       "selector": ".send-button",
-      "width": 36,
-      "height": 36,
+      "width": 32,
+      "height": 32,
       "css": {
-        "border-radius": "50%"
+        "border-radius": "0px"
       }
     },
     {
-      "name": "user bubble",
-      "selector": ".bubble",
+      "name": "user prompt",
+      "selector": ".prompt",
       "css": {
-        "padding": "10px 16px",
-        "border-radius": "18px",
+        "padding": "12px 16px",
+        "border-radius": "0px",
         "font-size": "16px",
-        "line-height": "26px"
+        "line-height": "26px",
+        "border-top-width": "1px"
       }
     },
     {
       "name": "message action",
       "selector": ".msg-action",
-      "width": 32,
-      "height": 32,
+      "width": 30,
+      "height": 30,
       "css": {
-        "border-radius": "999px"
+        "border-radius": "0px"
       }
     },
     {
@@ -198,31 +198,31 @@
       "name": "time separator",
       "selector": ".time-separator",
       "css": {
-        "font-size": "13px",
-        "line-height": "18px"
+        "font-size": "12px",
+        "line-height": "16px"
       }
     },
     {
       "name": "code block",
       "selector": ".code-block",
       "css": {
-        "border-radius": "16px",
+        "border-radius": "0px",
         "border-top-width": "1px"
       }
     },
     {
       "name": "code header",
       "selector": ".code-head",
-      "height": 48,
+      "height": 40,
       "css": {
-        "padding": "0px 8px 0px 20px"
+        "padding": "0px 8px 0px 16px"
       }
     },
     {
       "name": "code text",
       "selector": ".code-block pre",
       "css": {
-        "padding": "0px 20px 13px",
+        "padding": "12px 16px",
         "font-size": "12px",
         "line-height": "20px"
       }
@@ -234,8 +234,8 @@
         "font-size": "14px",
         "line-height": "18px",
         "padding": "1px 4px",
-        "border-radius": "6px",
-        "font-weight": "500"
+        "border-radius": "0px",
+        "font-weight": "400"
       }
     },
     {
@@ -256,25 +256,25 @@
       }
     },
     {
-      "name": "disclaimer above composer",
+      "name": "disclaimer under composer",
       "selector": ".disclaimer",
       "css": {
-        "padding": "24px 0px 10px"
+        "padding": "8px 0px 0px"
       }
     },
     {
       "name": "dock",
       "selector": ".dock",
       "css": {
-        "padding-bottom": "25px"
+        "padding-bottom": "24px"
       }
     },
     {
       "name": "time separator spacing",
       "selector": ".time-separator",
       "css": {
-        "margin-top": "28px",
-        "margin-bottom": "4px"
+        "margin-top": "16px",
+        "margin-bottom": "0px"
       }
     }
   ],
@@ -283,8 +283,8 @@
       "name": "greeting",
       "selector": ".greeting",
       "css": {
-        "font-size": "24px",
-        "line-height": "32px",
+        "font-size": "26px",
+        "line-height": "34px",
         "font-weight": "400"
       }
     },
@@ -294,16 +294,16 @@
       "width": 768,
       "height": 52,
       "css": {
-        "padding": "0px 44px 0px 8px",
-        "border-radius": "16px"
+        "padding": "0px 12px",
+        "border-radius": "0px"
       }
     },
     {
       "name": "suggestions",
       "selector": ".suggestions",
       "css": {
-        "margin-top": "24px",
-        "gap": "8px"
+        "margin-top": "16px",
+        "gap": "normal"
       }
     }
   ],
@@ -313,19 +313,19 @@
       "selector": "[role=menu]",
       "css": {
         "min-width": "240px",
-        "padding": "6px",
-        "border-radius": "16px",
-        "box-shadow": "rgba(0, 0, 0, 0.3) 0px 8px 24px 0px"
+        "padding": "4px",
+        "border-radius": "0px",
+        "box-shadow": "none"
       }
     },
     {
       "name": "menu item",
       "selector": "[role=menu] [role=menuitemradio]",
-      "height": 36,
+      "height": 34,
       "css": {
-        "padding": "0px 10px",
-        "border-radius": "999px",
-        "gap": "10px"
+        "padding": "0px 12px",
+        "border-radius": "0px",
+        "gap": "8px"
       }
     }
   ],
@@ -335,24 +335,24 @@
       "selector": "[role=alertdialog]",
       "width": 420,
       "css": {
-        "border-radius": "20px",
-        "padding": "20px 20px 16px",
-        "box-shadow": "rgba(0, 0, 0, 0.35) 0px 16px 48px 0px"
+        "border-radius": "0px",
+        "padding": "24px",
+        "box-shadow": "none"
       }
     },
     {
       "name": "dialog title",
       "selector": ".dialog-title",
       "css": {
-        "font-size": "18px",
-        "line-height": "26px",
+        "font-size": "17px",
+        "line-height": "24px",
         "font-weight": "600"
       }
     },
     {
       "name": "dialog button",
-      "selector": ".dialog-actions .pill-button",
-      "height": 36,
+      "selector": ".dialog-actions .button",
+      "height": 40,
       "css": {
         "padding": "0px 16px",
         "font-size": "14px",
@@ -363,52 +363,52 @@
   "colors": {
     "light": {
       "body": {
-        "background-color": "rgb(252, 252, 252)",
-        "color": "rgb(13, 13, 13)"
+        "background-color": "rgb(242, 244, 245)",
+        "color": "rgb(20, 24, 28)"
       },
       ".composer": {
         "background-color": "rgb(255, 255, 255)",
-        "border-top-color": "rgb(236, 236, 236)",
-        "box-shadow": "rgba(0, 0, 0, 0.06) 0px 2px 10px 0px"
+        "border-top-color": "rgb(125, 133, 141)"
       },
       ".send-button": {
-        "background-color": "rgb(242, 107, 29)"
+        "background-color": "rgb(255, 255, 255)"
       },
-      ".bubble": {
-        "background-color": "rgb(254, 239, 230)",
-        "color": "rgb(76, 32, 7)"
+      ".prompt": {
+        "background-color": "rgb(234, 241, 253)",
+        "color": "rgb(20, 24, 28)",
+        "border-top-color": "rgb(201, 220, 249)"
       },
       ".side-label": {
-        "color": "rgb(107, 107, 107)"
+        "color": "rgb(98, 107, 116)"
       },
       ".time-separator": {
-        "color": "rgb(107, 107, 107)"
+        "color": "rgb(98, 107, 116)"
       }
     },
     "dark": {
       "body": {
-        "background-color": "rgb(0, 0, 0)",
-        "color": "rgb(243, 243, 243)"
+        "background-color": "rgb(14, 16, 18)",
+        "color": "rgb(240, 242, 244)"
       },
       ".composer": {
-        "background-color": "rgb(26, 26, 26)",
-        "border-top-color": "rgb(38, 38, 38)",
-        "box-shadow": "none"
+        "background-color": "rgb(21, 24, 27)",
+        "border-top-color": "rgb(107, 116, 126)"
       },
       ".send-button": {
-        "background-color": "rgb(200, 85, 18)"
+        "background-color": "rgb(21, 24, 27)"
       },
-      ".bubble": {
-        "background-color": "rgb(120, 51, 11)",
-        "color": "rgb(255, 255, 255)"
+      ".prompt": {
+        "background-color": "rgb(22, 35, 58)",
+        "color": "rgb(240, 242, 244)",
+        "border-top-color": "rgb(34, 57, 90)"
       },
       ".side-label": {
-        "color": "rgb(175, 175, 175)"
+        "color": "rgb(138, 147, 155)"
       },
       ".time-separator": {
-        "color": "rgb(160, 160, 160)"
+        "color": "rgb(138, 147, 155)"
       }
     }
   },
-  "fontStackStartsWith": "-apple-system-body, ui-sans-serif, -apple-system, system-ui"
+  "fontStackStartsWith": "-apple-system-body"
 }

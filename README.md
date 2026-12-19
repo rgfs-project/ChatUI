@@ -47,7 +47,7 @@
 | **Memory and tools** | Notes ChatUI keeps in mind in every chat. With tool-capable models: searching and reading your earlier chats and files, the time, a calculator, creating files, and suggesting memories (saved only when you choose Save).                                                                                       |
 | **Rich replies**     | Interactive blocks in replies (cards, tabs, charts, quizzes, steps…), parsed and never run as code. Files a reply creates open as inert source. Optionally, HTML/SVG files run in an isolated **sandboxed preview** ([how it's contained](docs/threat-model-19.md)).                                             |
 | **Your data**        | Canonical Markdown per chat, export and import of everything (with a preview and conflict choices), per-chat Markdown download, and an offline backup/restore CLI.                                                                                                                                               |
-| **Accounts**         | Sign-in with Argon2id passwords, optional self-registration, a profile with photo and activity, and settings for theme, accent colour, text sizes, reduced motion and more.                                                                                                                                      |
+| **Accounts**         | Sign-in with Argon2id passwords, optional self-registration, a profile with photo and activity, and settings for theme, text sizes, reduced motion and more.                                                                                                                                                     |
 | **Administration**   | Accounts, providers (with connection test), model visibility, sampling and system prompts, instance settings, a notice banner, maintenance and an audit log.                                                                                                                                                     |
 | **Operations**       | Docker or rootless Podman Compose, non-root and read-only, a healthcheck, startup crash recovery, rate and resource limits, structured logs without secrets, and a strict CSP.                                                                                                                                   |
 
@@ -139,7 +139,7 @@ On first start ChatUI writes `DATA_DIR/_system/providers.json` from those variab
   - **General:** default model.
   - **Memory:** your notes.
   - **Data:** export, import, delete all chats.
-  - **Appearance:** theme, accent, text sizes, reduced motion, interactive blocks, file previews.
+  - **Appearance:** theme, text sizes, reduced motion, interactive blocks, file previews.
   - **Files:** image size and history.
   - **Account:** password, sign out.
   - **Keyboard shortcuts.**
@@ -327,6 +327,7 @@ docs/       Roadmap, threat models, audits, phase reports
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): rendering model, HTTP boundary, storage format, recovery, and the invariant register.
 - [SECURITY.md](SECURITY.md): the security review and exceptions.
+- [docs/design/visual-language.md](docs/design/visual-language.md): the tokens, every component's states, the accessibility notes and the copy inventory.
 - [docs/provider-notes.md](docs/provider-notes.md): observed llama.cpp behaviour.
 - [docs/threat-model-14b.md](docs/threat-model-14b.md): interactive blocks.
 - [docs/threat-model-19.md](docs/threat-model-19.md): file previews.

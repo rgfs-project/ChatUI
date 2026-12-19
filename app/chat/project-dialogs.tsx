@@ -84,12 +84,12 @@ function NameDialog({
           }}
         />
         <div className="dialog-actions">
-          <button type="button" className="pill-button" onClick={onClose}>
+          <button type="button" className="button" onClick={onClose}>
             Cancel
           </button>
           <button
             type="submit"
-            className="pill-button pill-primary"
+            className="button button-primary"
             disabled={busy || name.trim() === ""}
           >
             {submitLabel}
@@ -157,7 +157,7 @@ function MoveDialog({ conversationId, onClose }: { conversationId: string; onClo
         <div className="dialog-actions">
           <button
             type="button"
-            className="pill-button"
+            className="button"
             onClick={() => {
               move(null);
             }}

@@ -1,7 +1,8 @@
 import { isTerminalState } from "@shared/generation-state";
+import { useEffect, useRef, useState } from "react";
 import { useRenderProbe } from "../lib/render-probe";
 import { useLiveGeneration } from "./generation";
-import { LIVE_LABEL, Reasoning } from "./message";
+import { LIVE_LABEL, Reasoning, reasoningHeading } from "./message";
 import { Markdown } from "./markdown";
 import { LiveToolChips } from "./tool-chips";
 import { useQuery } from "@tanstack/react-query";
@@ -32,6 +33,23 @@ export function LiveReply({
   const live = useLiveGeneration(userId, generationId);
   const uiEnabled =
     useQuery({ ...preferencesQuery(userId), select: (p) => p.uiBlocks !== false }).data ?? true;
+  // Elapsed reasoning time: from the first reasoning token to the first answer
+  // token. Measured here so the label stays a pure function of it.
+  const reasoningStarted = useRef<number | null>(null);
+  const [thoughtMs, setThoughtMs] = useState<number | null>(null);
+  const reasoningText = live?.reasoning ?? "";
+  const answerText = live?.content ?? "";
+  useEffect(() => {
+    if (reasoningText !== "" && reasoningStarted.current === null && thoughtMs === null) {
+      reasoningStarted.current = Date.now();
+    }
+  }, [reasoningText, thoughtMs]);
+  useEffect(() => {
+    if (answerText !== "" && reasoningStarted.current !== null) {
+      setThoughtMs(Date.now() - reasoningStarted.current);
+      reasoningStarted.current = null;
+    }
+  }, [answerText]);
   if (live?.conversationId !== conversationId) return null;
   if (isTerminalState(live.state) && storedIds.has(live.assistantMessageId)) return null;
   const label = LIVE_LABEL[live.state];
@@ -42,7 +60,11 @@ export function LiveReply({
       aria-busy={!isTerminalState(live.state)}
     >
       {live.reasoning ? (
-        <Reasoning text={live.reasoning} label={live.content ? "Thought" : "Thinking…"} />
+        <Reasoning
+          text={live.reasoning}
+          label={reasoningHeading({ hasAnswer: live.content !== "", ms: thoughtMs }).text}
+          thinking={live.content === ""}
+        />
       ) : null}
       <LiveToolChips tools={live.tools} />
       <div data-testid="content">

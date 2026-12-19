@@ -56,12 +56,12 @@ function MemoryForm({
         }}
       />
       <div className="memory-form-actions">
-        <button type="button" className="pill-button" onClick={onCancel}>
+        <button type="button" className="button" onClick={onCancel}>
           Cancel
         </button>
         <button
           type="submit"
-          className="pill-button pill-primary"
+          className="button button-primary"
           disabled={busy || name.trim() === "" || body.trim() === ""}
         >
           {submitLabel}
@@ -116,7 +116,7 @@ export function MemoryManager() {
         <div className="settings-row-control">
           <button
             type="button"
-            className="pill-button"
+            className="button"
             onClick={() => {
               setAdding(true);
               setEditing(null);

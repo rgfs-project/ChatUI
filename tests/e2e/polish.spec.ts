@@ -76,7 +76,7 @@ test("the saved theme is painted by the server, before any script, under the rea
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect
     .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
-    .toBe("rgb(0, 0, 0)");
+    .toBe("rgb(14, 16, 18)");
   await context.close();
   // "System" follows the browser before any script runs.
   const system = await browser.newContext({ javaScriptEnabled: false, colorScheme: "dark" });
@@ -87,7 +87,7 @@ test("the saved theme is painted by the server, before any script, under the rea
   await systemPage.goto(`${base()}/login`);
   await expect
     .poll(() => systemPage.evaluate(() => getComputedStyle(document.body).backgroundColor))
-    .toBe("rgb(0, 0, 0)");
+    .toBe("rgb(14, 16, 18)");
   await system.close();
 });
 

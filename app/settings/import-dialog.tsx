@@ -142,7 +142,7 @@ export default function ImportDialog({
             value={step.progress}
           />
           <div className="dialog-actions">
-            <button type="button" className="pill-button" onClick={cancel}>
+            <button type="button" className="button" onClick={cancel}>
               Cancel
             </button>
           </div>
@@ -151,7 +151,7 @@ export default function ImportDialog({
         <div className="import-body">
           <p role="alert">{step.message}</p>
           <div className="dialog-actions">
-            <button type="button" className="pill-button pill-primary" onClick={onClose}>
+            <button type="button" className="button button-primary" onClick={onClose}>
               Close
             </button>
           </div>
@@ -179,7 +179,7 @@ export default function ImportDialog({
             </>
           ) : null}
           <div className="dialog-actions">
-            <button type="button" className="pill-button pill-primary" onClick={onClose}>
+            <button type="button" className="button button-primary" onClick={onClose}>
               Done
             </button>
           </div>
@@ -321,17 +321,12 @@ function ImportPreviewBody(props: {
         </p>
       ) : null}
       <div className="dialog-actions">
-        <button
-          type="button"
-          className="pill-button"
-          onClick={props.onCancel}
-          disabled={props.busy}
-        >
+        <button type="button" className="button" onClick={props.onCancel} disabled={props.busy}>
           Cancel
         </button>
         <button
           type="button"
-          className="pill-button pill-primary"
+          className="button button-primary"
           onClick={props.onConfirm}
           disabled={props.busy}
         >

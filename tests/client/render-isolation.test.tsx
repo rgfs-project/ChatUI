@@ -52,7 +52,7 @@ describe("INV-32: a streaming token re-renders only the live reply", () => {
     });
     const App = chatApp(client);
     render(<App at={`/chat/${CONV}`} />);
-    await screen.findByText("Hello", { selector: ".bubble" });
+    await screen.findByText("Hello", { selector: ".prompt" });
     const source = FakeEventSource.instances.at(-1);
     expect(source?.url).toBe(`/api/generations/${GEN}/stream`);
     await act(async () => {
@@ -90,7 +90,7 @@ describe("INV-32: a streaming token re-renders only the live reply", () => {
     });
     const App = chatApp(client);
     render(<App at={`/chat/${CONV}`} />);
-    await screen.findByText("Hello", { selector: ".bubble" });
+    await screen.findByText("Hello", { selector: ".prompt" });
     const source = FakeEventSource.instances.at(-1);
     await act(async () => {
       await Promise.resolve();

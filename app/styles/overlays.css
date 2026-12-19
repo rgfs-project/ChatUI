@@ -1,14 +1,18 @@
-/* Menus, dialogs and toasts render in portals above the shell. */
+/*
+ * Everything above the page: menus, dialogs, toasts, and the two full-window
+ * surfaces (Settings and Administration). A layer is a surface step plus a 1px
+ * border; there is no elevation to fall back on.
+ */
+
+/* ── Menus ── */
 .menu {
   z-index: 50;
   min-width: 240px;
   max-height: var(--radix-dropdown-menu-content-available-height, 70vh);
-  padding: 6px;
+  padding: var(--space-1);
   overflow-y: auto;
-  border: 1px solid var(--menu-border);
-  border-radius: var(--radius-menu);
-  background: var(--menu-bg);
-  box-shadow: var(--menu-shadow);
+  border: var(--hairline) solid var(--border-control);
+  background: var(--surface-overlay);
   color: var(--text);
   font-size: var(--text-ui);
   line-height: var(--lh-ui);
@@ -21,10 +25,9 @@
 .menu-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 36px;
-  padding: 0 10px;
-  border-radius: var(--radius-pill);
+  gap: var(--space-2);
+  min-height: 34px;
+  padding: 0 var(--space-3);
   outline: none;
   cursor: pointer;
 }
@@ -34,12 +37,18 @@
   padding-block: 6px;
 }
 
+.menu-item:hover,
 .menu-item[data-highlighted] {
-  background: var(--menu-hover);
+  background: var(--surface-hover);
+}
+
+.menu-item:active {
+  background: var(--surface-pressed);
 }
 
 .menu-item[data-disabled] {
-  opacity: 0.5;
+  border: var(--hairline) dashed var(--border-control);
+  color: var(--text-muted);
   cursor: default;
 }
 
@@ -60,28 +69,37 @@
 }
 
 .menu-detail {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-sub);
   line-height: var(--lh-sub);
 }
 
 .menu-check {
   display: inline-flex;
+  color: var(--accent);
+}
+
+.menu-radio {
+  display: inline-flex;
+  color: var(--accent);
 }
 
 .menu-label {
-  padding: 8px 10px 4px;
-  color: var(--text-secondary);
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--text-muted);
   font-size: var(--text-sub);
+  letter-spacing: 0.06em;
   line-height: var(--lh-sub);
+  text-transform: uppercase;
 }
 
 .menu-separator {
-  height: 1px;
-  margin: 6px 4px;
-  background: var(--menu-border);
+  height: var(--hairline);
+  margin: var(--space-1) 0;
+  background: var(--border-divider);
 }
 
+/* ── Dialogs ── */
 .dialog-backdrop {
   position: fixed;
   inset: 0;
@@ -96,11 +114,10 @@
   z-index: 41;
   width: min(420px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
-  padding: 20px 20px 16px;
+  padding: var(--space-5);
   overflow-y: auto;
-  border-radius: var(--radius-dialog);
-  background: var(--dialog-bg);
-  box-shadow: var(--dialog-shadow);
+  border: var(--hairline) solid var(--border-control);
+  background: var(--surface-overlay);
   color: var(--text);
   transform: translate(-50%, -50%);
 }
@@ -109,8 +126,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin: -6px -8px 8px 0;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
 }
 
 .dialog-title {
@@ -121,40 +138,39 @@
 }
 
 .dialog-body {
-  margin: 0 0 16px;
+  margin: 0 0 var(--space-4);
   font-size: var(--text-dialog);
   line-height: var(--lh-dialog);
 }
 
 .confirm-dialog .dialog-title {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
 
 .dialog-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 8px;
-  margin-top: 16px;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
 }
 
 .dialog-form {
   display: flex;
   flex-direction: column;
-  /* 6px from a label to its field; 16px between one field and the next. */
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .dialog-form label {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-1);
   font-size: var(--text-ui);
 }
 
 .dialog-form > :is(label, fieldset, .admin-fields):not(:first-child),
 .dialog-form > .dialog-actions {
-  margin-top: 10px;
+  margin-top: var(--space-2);
 }
 
 /*
@@ -168,10 +184,8 @@
   max-height: none;
   padding: 0;
   overflow: hidden;
-  border-radius: 0;
-  /* Full-window pages share the app's background (the chat's, in both themes). */
-  background: var(--bg);
-  box-shadow: none;
+  border: 0;
+  background: var(--surface);
   transform: none;
 }
 
@@ -184,29 +198,29 @@
   display: flex;
   flex: none;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   width: var(--sidebar-width);
-  padding: 12px 8px;
+  padding: var(--space-2);
   overflow-y: auto;
-  background: var(--bg);
-  box-shadow: inset -1px 0 0 var(--divider);
+  border-right: var(--hairline) solid var(--border-divider);
+  background: var(--surface);
 }
 
 .settings-nav-items {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .settings-back {
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
 }
 
 .settings-nav-title {
-  margin: 8px 10px 8px;
-  font-size: 18px;
+  margin: var(--space-2) var(--space-3);
+  font-size: var(--text-title);
   font-weight: var(--weight-semibold);
-  line-height: 24px;
+  line-height: var(--lh-title);
 }
 
 .settings-scroll {
@@ -218,7 +232,7 @@
 .settings-panel {
   max-width: 720px;
   margin: 0 auto;
-  padding: 40px 32px 64px;
+  padding: var(--space-7) var(--space-6) var(--space-8);
 }
 
 .settings-panel.is-wide {
@@ -226,24 +240,27 @@
 }
 
 .settings-title {
-  margin: 0 0 20px;
-  font-size: 24px;
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-heading);
   font-weight: var(--weight-semibold);
-  line-height: 32px;
+  line-height: var(--lh-heading);
 }
 
 .settings-subtitle {
-  margin: 24px 0 8px;
-  color: var(--text-secondary);
-  font-size: 14px;
-  font-weight: var(--weight-medium);
+  margin: var(--space-5) 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sub);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  line-height: var(--lh-sub);
+  text-transform: uppercase;
 }
 
 .settings-card {
-  padding: 0 20px;
+  padding: 0 var(--space-4);
+  border: var(--hairline) solid var(--border-divider);
+  background: var(--surface);
   font-size: var(--text-ui);
-  border: 1px solid var(--divider);
-  border-radius: var(--radius-suggestion);
 }
 
 .settings-card > :last-child {
@@ -255,10 +272,10 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
   min-height: 60px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--divider);
+  padding: var(--space-3) 0;
+  border-bottom: var(--hairline) solid var(--border-divider);
   font-size: var(--text-ui);
 }
 
@@ -273,38 +290,47 @@
 
 .settings-row-hint,
 .settings-value {
-  color: var(--text-secondary);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .settings-row dd {
   margin: 0;
 }
 
+.settings-row-control {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 /* A form inside a card is made of rows too; its subtitle names the group. */
 .settings-form {
-  border-bottom: 1px solid var(--divider);
+  border-bottom: var(--hairline) solid var(--border-divider);
 }
 
 .settings-form > .settings-subtitle {
-  margin: 16px 0 0;
+  margin: var(--space-4) 0 0;
 }
 
 /* A wide control (a text area) sits under its label. */
 .settings-row.is-stacked {
   flex-direction: column;
   align-items: stretch;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .settings-row.is-stacked > .settings-row-text {
   flex: none;
 }
 
-/* Text fields in a row: the height, shape and type size of the pill buttons beside them. */
+/* Text fields in a row: the height and type size of the button beside them. */
 .text-field.settings-input {
   width: 240px;
   max-width: 100%;
-  height: 36px;
+  height: var(--control-height);
 }
 
 /* The end of a form in a card: a note on the left, its buttons on the right. */
@@ -312,19 +338,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 12px 0;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
 }
 
 .settings-actions-buttons {
   display: flex;
   flex: none;
-  gap: 8px;
+  gap: var(--space-2);
   margin-left: auto;
-}
-
-.pill-select {
-  max-width: 100%;
 }
 
 .shortcuts {
@@ -338,7 +360,8 @@
 
   .settings-nav {
     width: auto;
-    box-shadow: inset 0 -1px 0 var(--divider);
+    border-right: 0;
+    border-bottom: var(--hairline) solid var(--border-divider);
   }
 
   .settings-nav-items {
@@ -356,22 +379,21 @@
   }
 
   .settings-panel {
-    padding: 20px 16px 48px;
+    padding: var(--space-5) var(--space-4) var(--space-7);
   }
 }
 
+/* ── Toasts ── */
 .toasts {
   position: fixed;
-  /* Spans the window (centring with left: 50% left each toast half the width). */
-  right: 16px;
-  bottom: 16px;
-  left: 16px;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  left: var(--space-4);
   z-index: 70;
   display: flex;
   flex-direction: column;
-  /* Each toast is as wide as its message; the close button sits at its end. */
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   pointer-events: none;
 }
 
@@ -382,39 +404,52 @@
 .toast {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   max-width: min(480px, calc(100vw - 32px));
-  padding: 8px 8px 8px 16px;
-  border-radius: 14px;
-  background: var(--text);
-  color: var(--bg);
-  font-size: 14px;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: var(--hairline) solid var(--border-strong);
+  background: var(--border-strong);
+  color: var(--surface);
+  font-size: var(--text-ui);
   pointer-events: auto;
 }
 
 .toast-error {
+  border-color: var(--danger);
   background: var(--danger);
-  color: #ffffff;
+  color: var(--danger-text);
 }
 
 .toast-close {
   flex: none;
   width: 28px;
   height: 28px;
-  margin-left: auto;
+  padding: 0;
+  border: var(--hairline) solid transparent;
+  background: transparent;
   color: inherit;
 }
 
+.toast-close:hover {
+  border-color: currentColor;
+}
+
+/* ── Settings search ── */
 .settings-search {
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 36px;
-  margin-bottom: 8px;
-  padding: 0 10px;
-  border: 1px solid var(--pill-border);
-  border-radius: var(--radius-pill);
-  color: var(--text-secondary);
+  gap: var(--space-2);
+  height: var(--control-height);
+  margin-bottom: var(--space-2);
+  padding: 0 var(--space-3);
+  border: var(--hairline) solid var(--border-control);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+.settings-search:focus-within {
+  outline: var(--focus-ring) solid var(--focus);
+  outline-offset: var(--focus-offset);
 }
 
 .settings-search input {
@@ -423,53 +458,46 @@
   border: 0;
   outline: none;
   background: transparent;
-  font-size: 14px;
+  font-size: var(--text-ui);
 }
 
-.native-select {
-  /* The same chevron as the custom pickers, not the browser's own arrow. */
-  appearance: none;
-  padding-right: 34px;
-  background-image: var(--select-chevron);
-  background-position: right 12px center;
-  background-repeat: no-repeat;
-  background-size: 16px;
-}
-
+/* ── Theme tiles ── */
 .mode-tiles {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .mode-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
   width: 84px;
-  padding: 8px;
-  border: 1px solid var(--pill-border);
-  border-radius: 12px;
-  font-size: 13px;
+  padding: var(--space-2);
+  border: var(--hairline) solid var(--border-control);
+  background: var(--surface);
+  font-size: var(--text-sm);
   cursor: pointer;
+}
+
+.mode-tile:hover {
+  background: var(--surface-hover);
 }
 
 .mode-tile.is-active {
   border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  background: var(--accent-tint);
 }
 
-.mode-tile input,
-.swatch input {
+.mode-tile input {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
 
-.mode-tile:has(input:focus-visible),
-.swatch:has(input:focus-visible) {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+.mode-tile:has(input:focus-visible) {
+  outline: var(--focus-ring) solid var(--focus);
+  outline-offset: var(--focus-offset);
 }
 
 .mode-preview {
@@ -478,111 +506,70 @@
   justify-content: center;
   width: 100%;
   height: 40px;
-  border-radius: 8px;
+  border: var(--hairline) solid var(--border-divider);
 }
 
 .mode-light {
-  background: #fcfcfc;
-  color: #0d0d0d;
-  box-shadow: inset 0 0 0 1px #e3e3e3;
+  background: #ffffff;
+  color: #14181c;
 }
 
 .mode-dark {
-  background: #000000;
-  color: #f3f3f3;
+  background: #0e1012;
+  color: #f0f2f4;
 }
 
+/* Follows the system: a dashed frame rather than a half-and-half fill. */
 .mode-system {
-  background: linear-gradient(135deg, #fcfcfc 50%, #000000 50%);
-  color: #8f8f8f;
-  box-shadow: inset 0 0 0 1px #e3e3e3;
+  border-style: dashed;
+  background: var(--surface-inset);
+  color: var(--text-secondary);
 }
 
-.swatches {
-  display: flex;
-  gap: 8px;
-}
-
-.swatch {
-  position: relative;
-  display: inline-flex;
-  border-radius: 50%;
-  cursor: pointer;
-}
-
-.swatch-dot {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-}
-
-.swatch input:checked + .swatch-dot {
-  box-shadow:
-    0 0 0 2px var(--dialog-bg),
-    0 0 0 4px var(--text);
-}
-
-.accent-blue {
-  background: #3a83f7;
-}
-
-.accent-green {
-  background: #10a37f;
-}
-
-.accent-yellow {
-  background: #e5a50a;
-}
-
-.accent-pink {
-  background: #e4479a;
-}
-
-.accent-orange {
-  background: #f26b1d;
-}
-
-.accent-purple {
-  background: #8e55e9;
-}
-
+/* ── Switch ──
+ * Square, like every other control: a 40×24 frame with a 16px block. */
 .switch {
   position: relative;
   width: 40px;
   height: 24px;
   margin: 0;
-  border-radius: 12px;
-  background: var(--pill-border);
+  border: var(--hairline) solid var(--border-control);
+  background: var(--surface);
   appearance: none;
   cursor: pointer;
-  transition: background var(--motion);
+  transition: background-color var(--motion) var(--ease);
 }
 
 .switch::after {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #ffffff;
+  width: 16px;
+  height: 16px;
+  background: var(--border-control);
   content: "";
-  transition: transform var(--motion);
+  transition: transform var(--motion) var(--ease);
 }
 
 .switch:checked {
-  background: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-tint);
 }
 
 .switch:checked::after {
+  background: var(--accent);
   transform: translateX(16px);
 }
 
-.reauth-dialog .dialog-title {
-  margin-bottom: 8px;
+.switch:disabled {
+  border-style: dashed;
 }
 
-/* ── Administration (Phase 10): the same page, cards and text size as Settings ── */
+.reauth-dialog .dialog-title {
+  margin-bottom: var(--space-2);
+}
+
+/* ── Administration: the same cards and text size as Settings ── */
 .admin-panel {
   overflow-x: auto;
   font-size: var(--text-ui);
@@ -594,12 +581,13 @@
 
 .admin-note {
   display: block;
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 .admin-empty {
   display: block;
-  padding: 16px 0;
+  padding: var(--space-4) 0;
+  color: var(--text-muted);
 }
 
 /* A table wider than its card scrolls inside it instead of spilling out. */
@@ -621,7 +609,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 10px;
+  gap: var(--space-3);
 }
 
 .admin-fields label {
@@ -635,15 +623,19 @@
 
 .admin-table th,
 .admin-table td {
-  padding: 8px 12px 8px 0;
-  border-bottom: 1px solid var(--divider);
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-bottom: var(--hairline) solid var(--border-divider);
   text-align: left;
   vertical-align: middle;
 }
 
 .admin-table th {
-  color: var(--text-secondary);
+  border-bottom-color: var(--border-control);
+  color: var(--text-muted);
+  font-size: var(--text-sub);
   font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 /* Stays a table cell (display: flex would detach it from the row's border). */
@@ -653,20 +645,19 @@
 }
 
 .admin-actions > * + * {
-  margin-left: 2px;
+  margin-left: var(--space-1);
 }
 
 .admin-badge {
-  margin-left: 6px;
-  padding: 1px 6px;
-  border-radius: var(--radius-pill);
-  background: var(--hover);
+  margin-left: var(--space-2);
+  padding: 1px var(--space-2);
+  border: var(--hairline) solid var(--border-divider);
   color: var(--text-secondary);
   font-size: var(--text-sub);
 }
 
 .admin-muted {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .admin-error {
@@ -687,14 +678,14 @@
 .admin-checks {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   border: 0;
 }
 
 .admin-checks legend {
-  margin-bottom: 6px;
+  margin-bottom: var(--space-1);
   padding: 0;
   font-size: var(--text-ui);
 }
@@ -702,19 +693,19 @@
 .admin-check {
   flex-direction: row !important;
   align-items: center;
-  gap: 6px !important;
+  gap: var(--space-1) !important;
 }
 
 /* ── Instance notice ── */
 .notice-banner {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   width: min(var(--thread-width), calc(100% - 32px));
-  margin: calc(var(--bar-height) + 4px) auto 0;
-  padding: 4px 4px 4px 12px;
-  border: 1px solid var(--divider);
-  border-radius: 12px;
+  margin: calc(var(--bar-height) + var(--space-2)) auto 0;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border: var(--hairline) solid var(--border-divider);
+  border-left: var(--selected-bar) solid var(--accent);
   color: var(--text-secondary);
   font-size: var(--text-ui);
 }
@@ -725,25 +716,24 @@
 }
 
 .notice-banner + .scroller .thread {
-  padding-top: 12px;
+  padding-top: var(--space-3);
 }
 
 html[data-phone] .notice-banner {
-  margin-top: 4px;
+  margin-top: var(--space-1);
 }
 
 .storage-meter {
   width: 140px;
   height: 6px;
   appearance: none;
-  border: 0;
-  border-radius: 3px;
-  background: var(--divider);
+  border: var(--hairline) solid var(--border-control);
+  background: var(--surface);
   overflow: hidden;
 }
 
 .storage-meter::-webkit-progress-bar {
-  background: var(--divider);
+  background: var(--surface);
 }
 
 .storage-meter::-webkit-progress-value {
@@ -759,7 +749,7 @@ html[data-phone] .notice-banner {
   outline: none;
 }
 
-/* ── Memory settings (Phase 13b) ── */
+/* ── Memory settings ── */
 .memory-list {
   margin: 0;
   padding: 0;
@@ -769,9 +759,9 @@ html[data-phone] .notice-banner {
 .memory-item {
   display: flex;
   align-items: flex-start;
-  gap: 4px;
-  padding: 12px 0;
-  border-top: 1px solid var(--divider);
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  border-top: var(--hairline) solid var(--border-divider);
   font-size: var(--text-ui);
 }
 
@@ -793,38 +783,38 @@ html[data-phone] .notice-banner {
 }
 
 .memory-badge {
-  margin-left: 8px;
-  padding: 1px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--hover);
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: normal;
+  margin-left: var(--space-2);
+  padding: 1px var(--space-2);
+  border: var(--hairline) solid var(--border-divider);
+  color: var(--text-muted);
+  font-size: var(--text-sub);
+  font-weight: var(--weight-regular);
 }
 
 .memory-form {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px 0;
-  border-top: 1px solid var(--divider);
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-top: var(--hairline) solid var(--border-divider);
 }
 
 .memory-form-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .memory-empty {
-  padding: 0 0 12px;
+  padding: 0 0 var(--space-3);
+  color: var(--text-muted);
 }
 
-/* ── Import (Phase 13d) ── */
+/* ── Import ── */
 .import-body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-3);
   font-size: var(--text-ui);
 }
 
@@ -836,7 +826,7 @@ html[data-phone] .notice-banner {
 .import-summary,
 .import-list {
   margin: 0;
-  padding-left: 20px;
+  padding-left: var(--space-5);
 }
 
 .import-list {
@@ -848,17 +838,16 @@ html[data-phone] .notice-banner {
 .import-fieldset {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-1);
   margin: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--divider);
-  border-radius: var(--radius-menu-item);
+  padding: var(--space-3);
+  border: var(--hairline) solid var(--border-divider);
 }
 
 .import-choice {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .import-choice > span {
@@ -872,6 +861,6 @@ html[data-phone] .notice-banner {
 }
 
 .import-heading {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   font-weight: var(--weight-semibold);
 }

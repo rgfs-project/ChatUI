@@ -158,14 +158,14 @@ export function ModelsSection() {
             <div className="dialog-actions">
               <button
                 type="button"
-                className="pill-button"
+                className="button"
                 onClick={() => {
                   setEditing(null);
                 }}
               >
                 Cancel
               </button>
-              <button type="submit" className="pill-button pill-primary">
+              <button type="submit" className="button button-primary">
                 Save
               </button>
             </div>

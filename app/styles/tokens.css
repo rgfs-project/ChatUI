@@ -1,7 +1,17 @@
 /*
- * Design tokens: values measured from the reference build (rebuild plan §5–7).
- * Components use only these semantic properties; themes.css swaps values for
- * the chosen theme, accent, sizes and motion (html data attributes).
+ * Design tokens. The only place in the app where a colour, a size, a duration
+ * or a radius is written down: components use these properties and nothing
+ * else. themes.css swaps the values for dark mode, interface size and motion.
+ *
+ * The visual language is flat and square:
+ *   - one radius token, fixed at 0, and no shadow tokens at all;
+ *   - white panels on a pale grey page, separated by 1px hairlines;
+ *   - exactly one accent (blue), used for focus, selection and the send button;
+ *   - layering is a surface step plus a border, never elevation.
+ *
+ * Because no shadow and no radius carry the shape of a control, its border is
+ * what defines the hit area: --border-control clears 3:1 against every surface
+ * it is drawn on (tests/client/tokens-contrast.test.ts fails if it stops).
  */
 :root {
   color-scheme: light;
@@ -12,29 +22,35 @@
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "DejaVu Sans Mono",
     monospace;
 
-  /* Type scale: size / line height */
+  /* ── Type scale (size / line height) ── */
   --text-body: 16px;
   --lh-body: 24px;
-  --text-ui: 14px;
-  --lh-ui: 20px;
   --text-message: 16px;
   --lh-message: 26px;
-  --text-greeting: 24px;
-  --lh-greeting: 32px;
-  --text-brand: 18px;
-  --lh-brand: 24px;
-  --text-dialog-title: 18px;
-  --lh-dialog-title: 26px;
-  --text-dialog: 15px;
-  --lh-dialog: 22px;
+  --text-ui: 14px;
+  --lh-ui: 20px;
   --text-label: 14px;
   --lh-label: 18px;
+  --text-sm: 13px;
+  --lh-sm: 18px;
   --text-sub: 12px;
-  --lh-sub: 14px;
+  --lh-sub: 16px;
+  --text-brand: 17px;
+  --lh-brand: 22px;
+  --text-greeting: 26px;
+  --lh-greeting: 34px;
+  --text-title: 18px;
+  --lh-title: 26px;
+  --text-heading: 22px;
+  --lh-heading: 30px;
+  --text-dialog-title: 17px;
+  --lh-dialog-title: 24px;
+  --text-dialog: 14px;
+  --lh-dialog: 22px;
   --text-reasoning: 14px;
   --lh-reasoning: 22px;
-  --text-separator: 13px;
-  --lh-separator: 18px;
+  --text-separator: 12px;
+  --lh-separator: 16px;
   --text-disclaimer: 12px;
   --lh-disclaimer: 16px;
   --text-code: 12px;
@@ -45,74 +61,87 @@
   --weight-medium: 500;
   --weight-semibold: 600;
 
-  /* Layout */
-  --sidebar-width: 340px;
-  --bar-height: 52px;
-  --thread-width: 768px;
-  --icon-button: 36px;
-  --action-button: 32px;
-  --row-height: 35px;
-  /* Every single-line control is a pill: rows, icon buttons, menu items. */
-  --radius-row: var(--radius-pill);
-  --radius-label: var(--radius-pill);
-  --radius-composer: 26px;
-  --radius-bubble: 18px;
-  --radius-code: 16px;
-  --radius-inline-code: 6px;
-  --radius-menu: 16px;
-  --radius-menu-item: 10px;
-  --radius-dialog: 20px;
-  --radius-suggestion: 16px;
-  --radius-pill: 999px;
+  /* ── Space scale (4px base) ── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
 
-  /* Colour (light) */
-  --bg: #fcfcfc;
-  --select-chevron: url("/icons/chevron-down.svg");
-  --text: #0d0d0d;
-  /* 5.2:1 on --bg and 4.6:1 on --hover (WCAG AA, Phase 18; was #8f8f8f, 3.2:1). */
-  --text-secondary: #6b6b6b;
-  --text-tertiary: #6b6b6b;
-  --divider: #e3e3e3;
-  --hover: #eeeeee;
-  --active: #eeeeee;
-  --composer-bg: #ffffff;
-  --composer-border: #ececec;
-  --composer-shadow: 0 2px 10px rgb(0 0 0 / 0.06);
-  /* Default accent: orange (plan §7 options; themes.css holds all six). */
-  --accent: #f26b1d;
+  /* ── Geometry ── */
+  --chui-radius: 0;
+  --border-width: 1px;
+  --hairline: 1px;
+  --focus-ring: 2px;
+  --focus-offset: 2px;
+  --control-height: 32px;
+  --control-height-lg: 40px;
+  --icon-button: 32px;
+  --action-button: 30px;
+  --row-height: 34px;
+  --sidebar-width: 276px;
+  --bar-height: 56px;
+  --thread-width: 768px;
+  --selected-bar: 2px;
+
+  /* ── Colour: light ── */
+  --page: #f2f4f5;
+  --surface: #ffffff;
+  --surface-hover: #f5f7f8;
+  --surface-pressed: #e9edf0;
+  --surface-inset: #f7f8fa;
+  --surface-overlay: #ffffff;
+  --border-control: #7d858d;
+  --border-divider: #e3e7ea;
+  --border-strong: #14181c;
+  --text: #14181c;
+  --text-secondary: #566069;
+  --text-muted: #626b74;
+  --text-inverse: #ffffff;
+  --accent: #1a5fd0;
+  --accent-hover: #1755bb;
+  --accent-pressed: #144ca8;
   --accent-text: #ffffff;
-  --bubble-bg: #feefe6;
-  --bubble-text: #4c2007;
-  --menu-bg: #ffffff;
-  --menu-hover: #f3f3f3;
-  --menu-border: #e3e3e3;
-  --menu-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
-  --dialog-bg: #ffffff;
-  --dialog-shadow: 0 16px 48px rgb(0 0 0 / 0.35);
-  --backdrop: rgb(0 0 0 / 0.4);
-  --pill-bg: #ffffff;
-  --pill-border: #d9d9d9;
-  --code-bg: #f9f9f9;
-  --code-border: #ececec;
-  --inline-code-bg: #ececec;
-  --code-text: #1f1f1f;
-  --danger: #e02e2a;
-  /* Fill behind white text (danger buttons): 4.6:1 here, a deeper red in dark. */
-  --danger-fill: var(--danger);
-  /* Syntax highlighting (plan §7) */
-  --syntax-comment: #6e6e6e;
-  --syntax-keyword: #6b4fd3;
-  --syntax-function: #6a4bcb;
-  --syntax-string: #2e7d47;
-  --syntax-number: #c2410c;
-  --avatar: #8e63a6;
-  /* Focus rings need 3:1 against the page: a deeper orange than the accent (5:1). */
-  --focus: #c2410c;
-  --motion: 0.2s;
+  --accent-tint: #eaf1fd;
+  --accent-tint-strong: #c9dcf9;
+  --danger: #a8201a;
+  --danger-hover: #941c17;
+  --danger-pressed: #7f1814;
+  --danger-text: #ffffff;
+  --danger-tint: #fbeceb;
+  --focus: #1a5fd0;
+  --backdrop: rgb(16 20 24 / 0.45);
+  --avatar: #4a5a6a;
+  --select-chevron: url("/icons/chevron-down.svg");
+  --syntax-comment: #5f6b76;
+  --syntax-keyword: #5b3fbf;
+  --syntax-function: #5a45b8;
+  --syntax-string: #1f6b3c;
+  --syntax-number: #a1430f;
+  --shimmer: #9aa3ab;
+
+  /* ── Motion ── */
+  --motion: 120ms;
+  --motion-slow: 200ms;
+  --ease: linear;
+}
+
+/* The only radius declaration in the app, and the only place a corner is
+   shaped: every element takes this token, so the whole interface is square
+   until someone changes this one value, and can never gain a rounded corner
+   from a component. Nothing declares a box-shadow at all. */
+*,
+*::before,
+*::after {
+  border-radius: var(--chui-radius);
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion: 0s;
+    --motion-slow: 0s;
   }
 }

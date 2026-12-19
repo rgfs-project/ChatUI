@@ -165,9 +165,9 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
               {request?.body}
             </AlertDialog.Description>
             <div className="dialog-actions">
-              <AlertDialog.Cancel className="pill-button">Cancel</AlertDialog.Cancel>
+              <AlertDialog.Cancel className="button">Cancel</AlertDialog.Cancel>
               <AlertDialog.Action
-                className={`pill-button ${request?.danger ? "pill-danger" : "pill-primary"}`}
+                className={`button ${request?.danger ? "button-danger" : "button-primary"}`}
                 onClick={() => {
                   settle(true);
                 }}

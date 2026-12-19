@@ -4,65 +4,70 @@
   align-items: center;
   justify-content: center;
   min-height: 100dvh;
-  padding: 24px 16px;
+  padding: var(--space-5) var(--space-4);
+  background: var(--page);
   user-select: text;
 }
 
 .auth-card {
   display: flex;
   flex-direction: column;
-  width: min(380px, 100%);
+  width: min(400px, 100%);
+  padding: var(--space-6);
+  border: var(--hairline) solid var(--border-control);
+  background: var(--surface);
 }
 
 .auth-card h1 {
-  margin: 0 0 24px;
-  font-size: 28px;
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-heading);
   font-weight: var(--weight-semibold);
-  line-height: 36px;
+  line-height: var(--lh-heading);
   text-align: center;
 }
 
 .auth-brand {
-  margin: 0 0 32px;
+  margin: 0 0 var(--space-6);
   font-size: var(--text-brand);
   font-weight: var(--weight-semibold);
   line-height: var(--lh-brand);
+  letter-spacing: -0.01em;
   text-align: center;
 }
 
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .auth-form label {
-  margin-top: 8px;
-  font-size: 14px;
+  margin-top: var(--space-2);
+  font-size: var(--text-ui);
   font-weight: var(--weight-medium);
 }
 
 .auth-form .text-field {
-  height: 48px;
-  font-size: 16px;
+  height: 44px;
+  font-size: var(--text-body);
 }
 
 .field-hint {
-  padding-left: 16px;
-  color: var(--text-secondary);
-  font-size: 13px;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .auth-submit {
-  height: 48px;
-  margin-top: 20px;
-  font-size: 16px;
+  height: 44px;
+  margin-top: var(--space-5);
+  font-size: var(--text-body);
 }
 
 .auth-note {
-  margin: 20px 0 0;
+  margin: var(--space-5) 0 0;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: var(--text-ui);
   text-align: center;
 }
 
@@ -71,22 +76,21 @@
 }
 
 .status-card h1 {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
 
 .status {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 8px 24px;
-  margin: 24px 0 0;
-  padding: 16px 20px;
-  border: 1px solid var(--divider);
-  border-radius: 16px;
-  font-size: 14px;
+  gap: var(--space-2) var(--space-5);
+  margin: var(--space-5) 0 0;
+  padding: var(--space-4);
+  border: var(--hairline) solid var(--border-divider);
+  font-size: var(--text-ui);
 }
 
 .status dt {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .status dd {
@@ -96,8 +100,8 @@
 .status-actions {
   display: flex;
   justify-content: center;
-  gap: 8px;
-  margin-top: 20px;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
 }
 
 .error-card {
@@ -106,8 +110,9 @@
 }
 
 .error-card .error-code {
-  margin: 0 0 8px;
-  color: var(--text-secondary);
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
   font-size: 56px;
   font-weight: var(--weight-semibold);
   line-height: 64px;
@@ -117,6 +122,6 @@
   margin-bottom: 0;
 }
 
-.error-card .pill-button {
-  margin-top: 24px;
+.error-card .button {
+  margin-top: var(--space-5);
 }

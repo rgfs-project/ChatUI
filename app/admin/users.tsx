@@ -83,7 +83,7 @@ export function UsersSection() {
           <select
             id="admin-create-role"
             name="role"
-            className="pill-button pill-select native-select"
+            className="button button-select native-select"
             defaultValue="user"
           >
             <option value="user">Member</option>
@@ -91,7 +91,7 @@ export function UsersSection() {
           </select>
         </Row>
         <FormActions>
-          <button type="submit" className="pill-button pill-primary">
+          <button type="submit" className="button button-primary">
             Create
           </button>
         </FormActions>
@@ -237,14 +237,14 @@ export function UsersSection() {
           <div className="dialog-actions">
             <button
               type="button"
-              className="pill-button"
+              className="button"
               onClick={() => {
                 setPasswordFor(null);
               }}
             >
               Cancel
             </button>
-            <button type="submit" className="pill-button pill-primary">
+            <button type="submit" className="button button-primary">
               Set password
             </button>
           </div>
@@ -289,14 +289,14 @@ export function UsersSection() {
           <div className="dialog-actions">
             <button
               type="button"
-              className="pill-button"
+              className="button"
               onClick={() => {
                 setDeleting(null);
               }}
             >
               Cancel
             </button>
-            <button type="submit" className="pill-button pill-danger">
+            <button type="submit" className="button button-danger">
               Delete account
             </button>
           </div>

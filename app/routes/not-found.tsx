@@ -18,7 +18,7 @@ export default function NotFound() {
       <title>Page not found · ChatUI</title>
       <h1>Page not found</h1>
       <p>The page you requested does not exist.</p>
-      <Link to={paths.newChat()} className="pill-button pill-primary">
+      <Link to={paths.newChat()} className="button button-primary">
         Start a new chat
       </Link>
     </div>

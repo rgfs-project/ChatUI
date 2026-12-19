@@ -79,7 +79,7 @@ export default function Register() {
               {error}
             </p>
           ) : null}
-          <button type="submit" className="pill-button pill-primary auth-submit">
+          <button type="submit" className="button button-primary auth-submit">
             Create account
           </button>
         </form>

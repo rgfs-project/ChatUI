@@ -181,12 +181,12 @@ export function PhotoDialog({
         />
       </label>
       <div className="dialog-actions">
-        <button type="button" className="pill-button" onClick={onClose}>
+        <button type="button" className="button" onClick={onClose}>
           Cancel
         </button>
         <button
           type="button"
-          className="pill-button pill-primary"
+          className="button button-primary"
           disabled={!image || saving}
           onClick={() => void save()}
         >

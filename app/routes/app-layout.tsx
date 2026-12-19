@@ -376,7 +376,7 @@ export function ErrorBoundary() {
         <p className="auth-note">ChatUI could not load this page.</p>
         <button
           type="button"
-          className="pill-button pill-primary"
+          className="button button-primary"
           onClick={() => {
             void revalidator.revalidate();
           }}

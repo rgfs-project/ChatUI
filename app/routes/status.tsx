@@ -65,18 +65,18 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <div className="status-actions">
           <button
             type="button"
-            className="pill-button"
+            className="button"
             onClick={() => void recheck()}
             disabled={!hydrated || check.kind === "checking"}
           >
             {check.kind === "checking" ? "Checking…" : "Check again"}
           </button>
           {loaderData.signedIn ? (
-            <a className="pill-button pill-primary" href="/chat/new">
+            <a className="button button-primary" href="/chat/new">
               Open your chats
             </a>
           ) : (
-            <a className="pill-button pill-primary" href="/login">
+            <a className="button button-primary" href="/login">
               Sign in
             </a>
           )}

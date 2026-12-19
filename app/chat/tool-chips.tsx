@@ -83,7 +83,7 @@ function ProposalCard({ proposal }: { proposal: ProposalDto }) {
           {proposal.stale ? null : (
             <button
               type="button"
-              className="pill-button pill-primary"
+              className="button button-primary"
               disabled={busy}
               onClick={() => {
                 decide(true);
@@ -95,7 +95,7 @@ function ProposalCard({ proposal }: { proposal: ProposalDto }) {
           )}
           <button
             type="button"
-            className="pill-button"
+            className="button"
             disabled={busy}
             onClick={() => {
               decide(false);

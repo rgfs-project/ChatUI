@@ -97,20 +97,24 @@ test.describe("phone (390 × 844)", () => {
     expect(await smallTargets(page, ".drawer")).toEqual([]);
   });
 
-  test("the on-screen keyboard (a shorter viewport) keeps the composer visible and the reader pinned", async ({
+  test("the on-screen keyboard (a shorter viewport) keeps the composer visible without moving the transcript", async ({
     page,
   }) => {
     await signIn(page, `/chat/${longChat()}`);
     await page.locator("#message").focus();
+    const before = await page.evaluate(
+      () => document.getElementById("transcript-scroller")?.scrollTop ?? -1,
+    );
     await page.setViewportSize({ width: 390, height: 460 });
     await page.waitForTimeout(300);
     const box = await page.locator(".composer").boundingBox();
     expect(box && box.y + box.height <= 460).toBe(true);
-    const pinned = await page.evaluate(() => {
-      const el = document.getElementById("transcript-scroller");
-      return el ? el.scrollHeight - el.clientHeight - el.scrollTop : -1;
-    });
-    expect(pinned).toBeLessThanOrEqual(32);
+    // The view never follows on its own, so a resize leaves the reader where
+    // they were (D-02).
+    const after = await page.evaluate(
+      () => document.getElementById("transcript-scroller")?.scrollTop ?? -1,
+    );
+    expect(Math.abs(after - before)).toBeLessThanOrEqual(2);
     expect(await noHorizontalScroll(page)).toBe(true);
   });
 

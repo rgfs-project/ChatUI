@@ -7,15 +7,7 @@ import { preferencesQuery } from "../lib/query/queries";
 import { useToast } from "../ui/toast";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import {
-  ACCENTS,
-  CODE_SIZES,
-  THEMES,
-  UI_SIZES,
-  type Accent,
-  type Appearance,
-  type Theme,
-} from "../lib/appearance";
+import { CODE_SIZES, THEMES, UI_SIZES, type Appearance, type Theme } from "../lib/appearance";
 import { useUi } from "../lib/ui-context";
 import { Row, type SettingsRow } from "./row";
 
@@ -25,15 +17,6 @@ const THEME_ICON: Record<Theme, ReactNode> = {
   dark: <Moon size={18} aria-hidden />,
   system: <Monitor size={18} aria-hidden />,
 };
-const ACCENT_LABEL: Record<Accent, string> = {
-  blue: "Blue",
-  green: "Green",
-  yellow: "Yellow",
-  pink: "Pink",
-  orange: "Orange",
-  purple: "Purple",
-};
-
 function useSet(): (patch: Partial<Appearance>) => void {
   const { appearance, setAppearance } = useUi();
   return (patch) => {
@@ -67,30 +50,6 @@ function ThemeTiles() {
   );
 }
 
-function AccentSwatches() {
-  const { appearance } = useUi();
-  const set = useSet();
-  return (
-    <div className="swatches" role="radiogroup" aria-label="Accent colour">
-      {ACCENTS.map((accent) => (
-        <label key={accent} className="swatch" title={ACCENT_LABEL[accent]}>
-          <input
-            type="radio"
-            name="accent"
-            value={accent}
-            checked={appearance.accent === accent}
-            aria-label={ACCENT_LABEL[accent]}
-            onChange={() => {
-              set({ accent });
-            }}
-          />
-          <span className={`swatch-dot accent-${accent}`} aria-hidden />
-        </label>
-      ))}
-    </div>
-  );
-}
-
 function SizeSelect({
   id,
   sizes,
@@ -107,7 +66,7 @@ function SizeSelect({
   return (
     <select
       id={id}
-      className="pill-button pill-select native-select"
+      className="button button-select native-select"
       value={value}
       onChange={(event) => {
         onChange(Number(event.target.value));
@@ -242,16 +201,6 @@ export const appearanceRows: SettingsRow[] = [
     render: () => (
       <Row label="Theme">
         <ThemeTiles />
-      </Row>
-    ),
-  },
-  {
-    id: "accent",
-    label: "Accent colour",
-    keywords: "accent color colour blue green yellow pink orange purple",
-    render: () => (
-      <Row label="Accent colour">
-        <AccentSwatches />
       </Row>
     ),
   },

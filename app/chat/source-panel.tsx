@@ -112,7 +112,7 @@ export default function SourcePanel({ id, onClose }: { id: string; onClose: () =
             {canPreview ? (
               <button
                 type="button"
-                className="pill-button source-mode"
+                className="button source-mode"
                 onClick={() => {
                   setPreviewing(!previewing);
                 }}

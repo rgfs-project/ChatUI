@@ -88,7 +88,7 @@ function Quiz({ node }: { node: Extract<UiNode, { type: "quiz" }> }) {
       <div className="ui-quiz-foot">
         <button
           type="button"
-          className="pill-button"
+          className="button"
           disabled={choice === null}
           onClick={() => {
             setChecked(true);

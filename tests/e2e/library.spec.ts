@@ -72,7 +72,7 @@ test("Library: a file sent in a chat links to its chat and can't be deleted on i
   await expect(page).toHaveURL(chatUrl);
 });
 
-test("Profile: photo crop and upload, shape, stats and activity; the photo is server-rendered", async ({
+test("Profile: photo crop and upload, stats and activity; the photo is server-rendered", async ({
   page,
 }) => {
   await signIn(page, "/profile");
@@ -102,19 +102,12 @@ test("Profile: photo crop and upload, shape, stats and activity; the photo is se
     .poll(() => sidebarPhoto.evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBe(512);
 
-  await page.getByRole("button", { name: "Change profile photo" }).click();
-  await page.getByRole("menuitem", { name: "Cookie" }).click();
-  await expect(page.locator(".profile-row .avatar")).toHaveClass(/shape-cookie/);
-
-  // The next document renders the photo and shape on the server.
+  // The next document renders the photo on the server.
   const html = await (await page.request.get(`${base()}/chat/new`)).text();
-  expect(html).toMatch(/class="avatar shape-cookie has-photo"/);
+  expect(html).toContain('class="avatar has-photo"');
   expect(html).toContain("/api/profile/photo?v=");
 
   await page.getByRole("button", { name: "Change profile photo" }).click();
   await page.getByRole("menuitem", { name: "Remove photo" }).click();
   await expect(sidebarPhoto).toHaveCount(0);
-  await page.getByRole("button", { name: "Change profile photo" }).click();
-  await page.getByRole("menuitem", { name: "Circle" }).click();
-  await expect(page.locator(".profile-row .avatar")).toHaveClass(/shape-circle/);
 });

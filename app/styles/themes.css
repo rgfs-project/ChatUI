@@ -1,209 +1,110 @@
 /*
- * Appearance choices (Settings → Appearance), applied by the server as
- * attributes on <html> from validated cookies, so the first paint is right.
- * Accent bubbles follow the plan's formula: light = accent 11% on white,
- * text = dark accent 38% on black (blue uses its measured values); dark
- * bubble = dark accent 60% on black.
+ * Themes and appearance. The server renders these choices as attributes on
+ * <html> from validated cookies, so the first paint already has the right
+ * theme (no bootstrap script, no flash, nothing for the CSP to allow).
+ *
+ * Dark mode is a token swap and nothing else: no component knows which theme
+ * it is in. The palette carries exactly one accent, blue, in both themes, so
+ * the accent can never multiply into a second colour language.
  */
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #000000;
+  --page: #0e1012;
+  --surface: #15181b;
+  --surface-hover: #1b1f23;
+  --surface-pressed: #21262b;
+  --surface-inset: #111417;
+  --surface-overlay: #191d21;
+  --border-control: #6b747e;
+  --border-divider: #262b31;
+  --border-strong: #f0f2f4;
+  --text: #f0f2f4;
+  --text-secondary: #a7b0b8;
+  --text-muted: #8a939b;
+  --text-inverse: #0e1012;
+  --accent: #6ea0f5;
+  --accent-hover: #8ab4ff;
+  --accent-pressed: #a1c4ff;
+  --accent-text: #0e1012;
+  --accent-tint: #16233a;
+  --accent-tint-strong: #22395a;
+  --danger: #f2837c;
+  --danger-hover: #f79b95;
+  --danger-pressed: #fab4af;
+  --danger-text: #14181c;
+  --danger-tint: #2b1614;
+  --focus: #8ab4ff;
+  --backdrop: rgb(0 0 0 / 0.6);
+  --avatar: #7d8b99;
   --select-chevron: url("/icons/chevron-down-light.svg");
-  --text: #f3f3f3;
-  --text-secondary: #afafaf;
-  --text-tertiary: #a0a0a0;
-  --divider: #242424;
-  --hover: #181818;
-  --active: #191919;
-  --composer-bg: #1a1a1a;
-  --composer-border: #262626;
-  --composer-shadow: none;
-  --menu-bg: #2f2f2f;
-  --menu-hover: #3b3b3b;
-  --menu-border: #3a3a3a;
-  --dialog-bg: #202020;
-  --pill-bg: #202020;
-  --pill-border: #2a2a2a;
-  --code-bg: #191919;
-  --code-border: #262626;
-  --inline-code-bg: #1d1d1d;
-  --code-text: #d4d4d4;
-  --danger: #f87171;
-  --danger-fill: #dc2626;
-  --syntax-comment: #a8a8a8;
+  --syntax-comment: #a8b2ba;
   --syntax-keyword: #b7a6e8;
   --syntax-function: #a99bdc;
   --syntax-string: #9fcdab;
   --syntax-number: #e8a49a;
+  --shimmer: #6b747e;
 }
 
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
     color-scheme: dark;
-    --bg: #000000;
+    --page: #0e1012;
+    --surface: #15181b;
+    --surface-hover: #1b1f23;
+    --surface-pressed: #21262b;
+    --surface-inset: #111417;
+    --surface-overlay: #191d21;
+    --border-control: #6b747e;
+    --border-divider: #262b31;
+    --border-strong: #f0f2f4;
+    --text: #f0f2f4;
+    --text-secondary: #a7b0b8;
+    --text-muted: #8a939b;
+    --text-inverse: #0e1012;
+    --accent: #6ea0f5;
+    --accent-hover: #8ab4ff;
+    --accent-pressed: #a1c4ff;
+    --accent-text: #0e1012;
+    --accent-tint: #16233a;
+    --accent-tint-strong: #22395a;
+    --danger: #f2837c;
+    --danger-hover: #f79b95;
+    --danger-pressed: #fab4af;
+    --danger-text: #14181c;
+    --danger-tint: #2b1614;
+    --focus: #8ab4ff;
+    --backdrop: rgb(0 0 0 / 0.6);
+    --avatar: #7d8b99;
     --select-chevron: url("/icons/chevron-down-light.svg");
-    --text: #f3f3f3;
-    --text-secondary: #afafaf;
-    --text-tertiary: #a0a0a0;
-    --divider: #242424;
-    --hover: #181818;
-    --active: #191919;
-    --composer-bg: #1a1a1a;
-    --composer-border: #262626;
-    --composer-shadow: none;
-    --menu-bg: #2f2f2f;
-    --menu-hover: #3b3b3b;
-    --menu-border: #3a3a3a;
-    --dialog-bg: #202020;
-    --pill-bg: #202020;
-    --pill-border: #2a2a2a;
-    --code-bg: #191919;
-    --code-border: #262626;
-    --inline-code-bg: #1d1d1d;
-    --code-text: #d4d4d4;
-    --danger: #f87171;
-    --danger-fill: #dc2626;
-    --danger-fill: #dc2626;
-    --syntax-comment: #a8a8a8;
+    --syntax-comment: #a8b2ba;
     --syntax-keyword: #b7a6e8;
     --syntax-function: #a99bdc;
     --syntax-string: #9fcdab;
     --syntax-number: #e8a49a;
+    --shimmer: #6b747e;
   }
 }
 
-:root[data-accent="blue"] {
-  --accent: #3a83f7;
-  --focus: #3a83f7;
-  --bubble-bg: #e8f3fe;
-  --bubble-text: #0c274a;
+/* One accent: an accent cookie written by an older build resolves to blue. */
+:root[data-accent] {
+  --accent: #1a5fd0;
+  --focus: #1a5fd0;
 }
 
-:root[data-accent="green"] {
-  --accent: #10a37f;
-  --focus: #0b7a5f;
-  --bubble-bg: #e5f5f1;
-  --bubble-text: #053429;
-}
-
-:root[data-accent="yellow"] {
-  --accent: #e5a50a;
-  /* White on yellow is 2.2:1: icons on the accent are black instead. */
-  --accent-text: #000000;
-  --focus: #8a6100;
-  --bubble-bg: #fcf5e4;
-  --bubble-text: #463203;
-}
-
-:root[data-accent="pink"] {
-  --accent: #e4479a;
-  --focus: #e4479a;
-  --bubble-bg: #fcebf4;
-  --bubble-text: #4a1530;
-}
-
-:root[data-accent="orange"] {
-  --accent: #f26b1d;
-  --focus: #c2410c;
-  --bubble-bg: #feefe6;
-  --bubble-text: #4c2007;
-}
-
-:root[data-accent="purple"] {
-  --accent: #8e55e9;
-  --focus: #8e55e9;
-  --bubble-bg: #f3ecfd;
-  --bubble-text: #2b184c;
-}
-
-:root[data-theme="dark"][data-accent="blue"] {
-  --accent: #2c67c5;
-  --focus: #3a83f7;
-  --bubble-bg: #1a3e76;
-  --bubble-text: #ffffff;
-}
-
-:root[data-theme="dark"][data-accent="green"] {
-  --accent: #0e8a6b;
-  --focus: #10a37f;
-  --bubble-bg: #085340;
-  --bubble-text: #ffffff;
-}
-
-:root[data-theme="dark"][data-accent="yellow"] {
-  --accent: #b98407;
-  --focus: #e5a50a;
-  --bubble-bg: #6f4f04;
-  --bubble-text: #ffffff;
-}
-
-:root[data-theme="dark"][data-accent="pink"] {
-  --accent: #c2367f;
-  --focus: #e4479a;
-  --bubble-bg: #74204c;
-  --bubble-text: #ffffff;
-}
-
-:root[data-theme="dark"][data-accent="orange"] {
-  --accent: #c85512;
-  --focus: #f26b1d;
-  --bubble-bg: #78330b;
-  --bubble-text: #ffffff;
-}
-
-:root[data-theme="dark"][data-accent="purple"] {
-  --accent: #7240c7;
-  --focus: #8e55e9;
-  --bubble-bg: #442677;
-  --bubble-text: #ffffff;
+:root[data-accent][data-theme="dark"] {
+  --accent: #6ea0f5;
+  --focus: #8ab4ff;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root[data-theme="system"][data-accent="blue"] {
-    --accent: #2c67c5;
-    --focus: #3a83f7;
-    --bubble-bg: #1a3e76;
-    --bubble-text: #ffffff;
-  }
-
-  :root[data-theme="system"][data-accent="green"] {
-    --accent: #0e8a6b;
-    --focus: #10a37f;
-    --bubble-bg: #085340;
-    --bubble-text: #ffffff;
-  }
-
-  :root[data-theme="system"][data-accent="yellow"] {
-    --accent: #b98407;
-    --focus: #e5a50a;
-    --bubble-bg: #6f4f04;
-    --bubble-text: #ffffff;
-  }
-
-  :root[data-theme="system"][data-accent="pink"] {
-    --accent: #c2367f;
-    --focus: #e4479a;
-    --bubble-bg: #74204c;
-    --bubble-text: #ffffff;
-  }
-
-  :root[data-theme="system"][data-accent="orange"] {
-    --accent: #c85512;
-    --focus: #f26b1d;
-    --bubble-bg: #78330b;
-    --bubble-text: #ffffff;
-  }
-
-  :root[data-theme="system"][data-accent="purple"] {
-    --accent: #7240c7;
-    --focus: #8e55e9;
-    --bubble-bg: #442677;
-    --bubble-text: #ffffff;
+  :root[data-accent][data-theme="system"] {
+    --accent: #6ea0f5;
+    --focus: #8ab4ff;
   }
 }
 
-/* Interface size: 12–18 px, 14 is the reference (scales the whole UI). */
+/* Interface size: 12–18 px; 14 is the reference and scales the whole UI. */
 :root {
   --ui-zoom: 1;
 }
@@ -236,7 +137,7 @@ body {
   zoom: var(--ui-zoom);
 }
 
-/* Code font size: 11–16 px, 12 is the default. */
+/* Code font size: 11–16 px; 12 is the reference. */
 :root[data-code-size="11"] {
   --text-code: 11px;
   --lh-code: 19px;
@@ -258,13 +159,19 @@ body {
 }
 
 :root[data-code-size="16"] {
+  --text-code: 15px;
+  --lh-code: 23px;
+}
+
+:root[data-code-size="16"] {
   --text-code: 16px;
   --lh-code: 24px;
 }
 
-/* Reduce motion: explicit choice, in addition to the system setting. */
+/* Reduced motion: the explicit choice, in addition to the system setting. */
 :root[data-motion="reduce"] {
   --motion: 0s;
+  --motion-slow: 0s;
 }
 
 :root[data-motion="reduce"] *,
@@ -275,7 +182,6 @@ body {
   scroll-behavior: auto !important;
 }
 
-/* The system setting stops the same motion, spinners included (Phase 15). */
 @media (prefers-reduced-motion: reduce) {
   :root[data-motion="system"] *,
   :root[data-motion="system"] *::before,

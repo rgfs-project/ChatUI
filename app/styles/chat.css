@@ -1,10 +1,17 @@
-/* ── Chat area: the transcript scrolls by itself; the dock stays below it ── */
+/*
+ * The conversation: transcript, prompts, replies, composer.
+ *
+ * A user prompt is a tinted block across the thread with a 1px border, never a
+ * floating bubble: nothing in this layout is right-aligned and nothing has a
+ * corner. Replies are plain text on the panel surface.
+ */
 .chat-area {
   position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
+  background: var(--surface);
 }
 
 .scroller {
@@ -22,10 +29,10 @@
 .thread {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  width: min(var(--thread-width), calc(100% - 32px));
+  gap: var(--space-5);
+  width: min(var(--thread-width), calc(100% - var(--space-6)));
   margin: 0 auto;
-  padding: var(--bar-height) 0 24px;
+  padding: var(--bar-height) 0 var(--space-5);
   font-size: var(--text-message);
   line-height: var(--lh-message);
 }
@@ -40,40 +47,46 @@
   padding-bottom: 15vh;
 }
 
+/* The push-up model's spacer: it holds the space a growing reply has not yet
+   taken, so sending a message leaves the prompt at the top of the viewport. */
+.thread-spacer {
+  flex: none;
+}
+
 .dock {
   position: relative;
   display: flex;
   flex: none;
   flex-direction: column;
   align-items: center;
-  padding: 0 16px 25px;
+  padding: 0 var(--space-4) var(--space-5);
 }
 
 /* Text scrolling under the composer fades out instead of being cut off. */
 .dock::before {
   position: absolute;
-  top: -32px;
+  top: -48px;
   right: 0;
   left: 0;
-  height: 32px;
-  /* From the background colour at zero opacity: plain transparent is black and dims the middle. */
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 0%, transparent), var(--bg));
+  height: 48px;
+  background: linear-gradient(to bottom, transparent 40%, var(--surface));
   content: "";
   pointer-events: none;
 }
 
 .greeting {
-  margin: 0 0 28px;
+  margin: 0 0 var(--space-6);
   font-size: var(--text-greeting);
   font-weight: var(--weight-regular);
   line-height: var(--lh-greeting);
+  letter-spacing: -0.01em;
   text-align: center;
 }
 
 .disclaimer {
   margin: 0;
-  padding: 24px 0 10px;
-  color: var(--text-secondary);
+  padding: var(--space-2) 0 0;
+  color: var(--text-muted);
   font-size: var(--text-disclaimer);
   line-height: var(--lh-disclaimer);
   text-align: center;
@@ -81,20 +94,23 @@
 
 .jump-latest {
   position: absolute;
-  top: -48px;
+  top: -52px;
   left: 50%;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  z-index: 1;
-  border: 1px solid var(--pill-border);
-  border-radius: 50%;
-  background: var(--bg);
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border: var(--hairline) solid var(--border-control);
+  background: var(--surface);
   color: var(--text);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
   transform: translateX(-50%);
+}
+
+.jump-latest:hover {
+  background: var(--surface-hover);
 }
 
 /* ── Messages ── */
@@ -104,39 +120,38 @@
   min-width: 0;
 }
 
-.msg-user {
-  align-items: flex-end;
-}
-
-.bubble {
-  max-width: min(70%, 560px);
-  padding: 10px 16px;
-  border-radius: var(--radius-bubble);
-  background: var(--bubble-bg);
-  color: var(--bubble-text);
+.prompt {
+  padding: var(--space-3) var(--space-4);
+  border: var(--hairline) solid var(--accent-tint-strong);
+  background: var(--accent-tint);
+  color: var(--text);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.msg-user.is-pending .bubble {
-  opacity: 0.7;
+.msg-user.is-pending .prompt {
+  border-style: dashed;
+}
+
+/* A reply keeps its actions in view; a prompt reveals them on hover or focus,
+   and they stay focusable for keyboard readers either way. */
+.msg-assistant .msg-actions {
+  opacity: 1;
 }
 
 .msg-actions {
   display: flex;
-  gap: 4px;
+  gap: var(--space-1);
   min-height: var(--action-button);
+  margin-top: var(--space-1);
   /* Buttons have no visible box, so the icons (not the buttons) line up with
      the text above them. */
-  margin: 4px calc((16px - var(--action-button)) / 2) 0;
-}
-
-.msg-user .msg-actions {
+  margin-left: calc((var(--space-2) - var(--action-button)) / 2);
   opacity: 0;
 }
 
-.msg-user:hover .msg-actions,
-.msg-user:focus-within .msg-actions {
+.msg:hover .msg-actions,
+.msg:focus-within .msg-actions {
   opacity: 1;
 }
 
@@ -147,11 +162,12 @@
 
 .msg-note {
   color: var(--text-secondary);
-  font-size: var(--text-sub);
+  font-size: var(--text-sm);
+  line-height: var(--action-button);
 }
 
 .msg-status {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   color: var(--text-secondary);
   font-size: var(--text-ui);
   line-height: var(--lh-ui);
@@ -167,8 +183,14 @@
   font-size: var(--text-ui);
 }
 
+/* ── Reasoning ──
+ * Collapsed by default. While reasoning streams and no answer token has
+ * arrived, the label reads "Thinking" and a single band of light sweeps the
+ * letters; the first answer token ends the animation and the label becomes
+ * "Thought for Ns". CSS only, so the hash-pinned CSP holds, and nothing
+ * animates under prefers-reduced-motion. */
 .reasoning {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
   color: var(--text-secondary);
   font-size: var(--text-reasoning);
   line-height: var(--lh-reasoning);
@@ -176,57 +198,141 @@
 
 .reasoning summary {
   width: max-content;
+  list-style: none;
   cursor: pointer;
 }
 
+.reasoning summary::-webkit-details-marker {
+  display: none;
+}
+
+.reasoning summary::before {
+  display: inline-block;
+  width: 12px;
+  color: var(--text-muted);
+  content: "›";
+}
+
+.reasoning[open] summary::before {
+  content: "⌄";
+}
+
+.reasoning-label {
+  display: inline-block;
+  padding-left: var(--space-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reasoning-label.is-thinking {
+    background-image: linear-gradient(
+      90deg,
+      var(--shimmer) 0%,
+      var(--text) 50%,
+      var(--shimmer) 100%
+    );
+    background-repeat: no-repeat;
+    background-size: 250% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: reasoning-sweep 1.4s linear infinite;
+  }
+
+  :root[data-motion="reduce"] .reasoning-label.is-thinking {
+    background-image: none;
+    color: var(--text-secondary);
+    animation: none;
+  }
+}
+
+@keyframes reasoning-sweep {
+  from {
+    background-position: 150% 0;
+  }
+
+  to {
+    background-position: -150% 0;
+  }
+}
+
 .reasoning-body {
-  margin-top: 6px;
-  padding-left: 12px;
-  border-left: 2px solid var(--divider);
+  margin-top: var(--space-1);
+  padding-left: var(--space-3);
+  border-left: var(--hairline) solid var(--border-divider);
   white-space: pre-wrap;
 }
 
+/* The typing cursor while a reply streams: a block at the end of the last
+   paragraph, drawn by CSS so the reply's DOM never changes shape. */
+.msg-assistant.is-live[aria-busy="true"] [data-testid="content"] > :last-child::after {
+  display: inline-block;
+  width: 8px;
+  height: 1.05em;
+  margin-left: 2px;
+  background: var(--accent);
+  content: "";
+  vertical-align: text-bottom;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .msg-assistant.is-live[aria-busy="true"] [data-testid="content"] > :last-child::after {
+    animation: cursor-blink 1s steps(1) infinite;
+  }
+}
+
+@keyframes cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
 .time-separator {
-  margin: 28px 0 4px;
-  color: var(--text-tertiary);
+  margin: var(--space-4) 0 0;
+  color: var(--text-muted);
   font-size: var(--text-separator);
   line-height: var(--lh-separator);
+  letter-spacing: 0.04em;
   text-align: center;
+  text-transform: uppercase;
 }
 
 .chat-error {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
-  padding: 24px 0;
+  gap: var(--space-3);
+  padding: var(--space-6) 0;
+  border-top: var(--hairline) solid var(--border-divider);
 }
 
 .chat-error h1 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: var(--weight-semibold);
-  line-height: 28px;
+  font-size: var(--text-heading);
+  font-weight: var(--weight-medium);
+  line-height: var(--lh-heading);
 }
 
 .chat-error p {
-  margin: 0;
   color: var(--text-secondary);
 }
 
 /* ── Composer ── */
 .composer {
+  position: relative;
   display: flex;
   align-items: flex-end;
-  gap: 4px;
+  gap: var(--space-1);
   width: min(var(--thread-width), 100%);
-  min-height: 52px;
-  padding: 7px;
-  border: 1px solid var(--composer-border);
-  border-radius: var(--radius-composer);
-  background: var(--composer-bg);
-  box-shadow: var(--composer-shadow);
+  min-height: 56px;
+  padding: var(--space-2);
+  border: var(--hairline) solid var(--border-control);
+  background: var(--surface);
   cursor: text;
+  transition: outline-color var(--motion) var(--ease);
+}
+
+/* The frame itself shows focus, offset like every other focus ring. */
+.composer:focus-within {
+  outline: var(--focus-ring) solid var(--focus);
+  outline-offset: var(--focus-offset);
 }
 
 .composer textarea {
@@ -234,7 +340,7 @@
   min-width: 0;
   max-height: 216px;
   margin: 0;
-  padding: 5px 4px;
+  padding: 5px var(--space-2);
   border: 0;
   outline: none;
   background: transparent;
@@ -244,44 +350,44 @@
 }
 
 .composer textarea::placeholder {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .composer-start {
   display: flex;
+  gap: var(--space-1);
 }
 
 .composer-plus {
   color: var(--text);
 }
 
-/* Think toggle (Phase 15): a pill next to +, filled while on. */
+/* Think toggle: a square control next to +, accent-tinted while on. */
 .composer-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
   height: var(--icon-button);
-  padding: 0 12px;
-  border: 1px solid var(--composer-border);
-  border-radius: 999px;
-  background: transparent;
+  padding: 0 var(--space-2);
+  border: var(--hairline) solid var(--border-control);
+  background: var(--surface);
   color: var(--text-secondary);
   font-size: var(--text-ui);
   white-space: nowrap;
 }
 
+.composer-pill:hover {
+  background: var(--surface-hover);
+}
+
 .composer-pill.is-on {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  /* Text stays at full contrast; the fill shows the state. */
+  border-color: var(--accent);
+  background: var(--accent-tint);
   color: var(--text);
 }
 
-.composer-start {
-  gap: 4px;
-}
-
 .composer-mic.is-on {
+  border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-text);
 }
@@ -309,7 +415,7 @@
 
 .composer-actions {
   display: flex;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .send-button {
@@ -319,47 +425,72 @@
   width: var(--icon-button);
   height: var(--icon-button);
   padding: 0;
-  border: 0;
-  border-radius: 50%;
+  border: var(--hairline) solid var(--accent);
   background: var(--accent);
   color: var(--accent-text);
 }
 
+.send-button:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.send-button:active:not(:disabled) {
+  background: var(--accent-pressed);
+}
+
 .send-button:disabled {
-  opacity: 0.35;
+  border-style: dashed;
+  border-color: var(--border-control);
+  background: var(--surface);
+  color: var(--text-muted);
 }
 
 .send-button.is-stop {
-  background: var(--text);
-  color: var(--bg);
+  border-color: var(--border-strong);
+  background: var(--border-strong);
+  color: var(--surface);
 }
 
-/* ── Suggestions ── */
+/* ── Prompt starters ── */
 .suggestions {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   width: min(var(--thread-width), 100%);
-  margin-top: 24px;
+  margin-top: var(--space-4);
+  border-top: var(--hairline) solid var(--border-divider);
 }
 
 .suggestion {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
   height: 52px;
-  padding: 0 44px 0 8px;
+  padding: 0 var(--space-3);
   border: 0;
-  border-radius: var(--radius-suggestion);
+  border-bottom: var(--hairline) solid var(--border-divider);
   background: transparent;
   color: var(--text-secondary);
   font-size: var(--text-message);
   text-align: left;
 }
 
+.suggestion:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.suggestion:active {
+  background: var(--surface-pressed);
+}
+
+.suggestion.is-back {
+  color: var(--text-muted);
+  font-size: var(--text-ui);
+}
+
 .composer-notice {
   width: min(var(--thread-width), 100%);
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
   color: var(--text-secondary);
   font-size: var(--text-ui);
   text-align: center;
@@ -368,12 +499,12 @@
 /* Under a greeting, a notice stays with the composer it is about. */
 .greeting + :is(.composer-notice, .composer-warning),
 .temporary-intro + :is(.composer-notice, .composer-warning) {
-  margin-top: -12px;
+  margin-top: calc(-1 * var(--space-3));
 }
 
 .switch-spinner {
   position: absolute;
-  top: calc(var(--bar-height) + 16px);
+  top: calc(var(--bar-height) + var(--space-4));
   left: 50%;
   z-index: 3;
   transform: translateX(-50%);
@@ -383,9 +514,8 @@
   display: block;
   width: 20px;
   height: 20px;
-  border: 2px solid var(--divider);
+  border: 2px solid var(--border-divider);
   border-top-color: var(--text-secondary);
-  border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
 
@@ -399,41 +529,41 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
-  padding: 16px;
+  gap: var(--space-2);
+  padding: var(--space-4);
   color: var(--text-secondary);
 }
 
-.msg-user.is-unknown .bubble {
-  opacity: 1;
-  box-shadow: inset 0 0 0 1px var(--danger);
+.msg-user.is-unknown .prompt {
+  border-color: var(--danger);
+  border-style: dashed;
 }
 
-/* ── Attachments (Phase 12) ── */
+/* ── Attachments ── */
 .msg-files {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-  max-width: min(70%, 560px);
-  margin-bottom: 6px;
+  gap: var(--space-2);
+  max-width: 100%;
+  margin-bottom: var(--space-2);
 }
 
 .msg-images {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .msg-image {
   display: block;
   padding: 0;
-  border: 0;
-  border-radius: 12px;
-  overflow: hidden;
-  background: var(--bubble-bg);
+  border: var(--hairline) solid var(--border-control);
+  background: var(--surface-inset);
   cursor: zoom-in;
+}
+
+.msg-image:hover {
+  border-color: var(--text);
 }
 
 .msg-image img {
@@ -446,20 +576,24 @@
 .file-chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   max-width: 100%;
   min-height: 44px;
-  padding: 6px 12px;
-  border: 1px solid var(--divider);
-  border-radius: 12px;
+  padding: var(--space-1) var(--space-3);
+  border: var(--hairline) solid var(--border-control);
+  background: var(--surface);
   color: var(--text);
   font-size: var(--text-ui);
   text-decoration: none;
 }
 
+.file-chip:hover {
+  background: var(--surface-hover);
+}
+
 .file-chip.is-missing {
-  color: var(--text-secondary);
   border-style: dashed;
+  color: var(--text-muted);
 }
 
 .file-chip-name {
@@ -470,14 +604,13 @@
 
 .file-chip-meta {
   flex: none;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .file-audio {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
+  gap: var(--space-1);
   max-width: 100%;
 }
 
@@ -496,9 +629,9 @@
 .composer-files {
   display: flex;
   grid-area: files;
-  gap: 8px;
+  gap: var(--space-2);
   margin: 0;
-  padding: 2px 2px 6px;
+  padding: 0 0 var(--space-2);
   overflow-x: auto;
   list-style: none;
 }
@@ -508,16 +641,16 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   width: 220px;
-  padding: 6px 28px 6px 6px;
-  border: 1px solid var(--divider);
-  border-radius: 12px;
-  background: var(--bg);
+  padding: var(--space-1) var(--space-6) var(--space-1) var(--space-1);
+  border: var(--hairline) solid var(--border-control);
+  background: var(--surface);
 }
 
 .composer-file.is-error {
   border-color: var(--danger);
+  border-style: dashed;
 }
 
 .composer-file-thumb,
@@ -525,7 +658,7 @@
   flex: none;
   width: 40px;
   height: 40px;
-  border-radius: 8px;
+  border: var(--hairline) solid var(--border-divider);
   object-fit: cover;
 }
 
@@ -533,7 +666,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--hover);
+  background: var(--surface-inset);
   color: var(--text-secondary);
 }
 
@@ -542,7 +675,7 @@
   flex-direction: column;
   min-width: 0;
   font-size: var(--text-ui);
-  line-height: 18px;
+  line-height: var(--lh-label);
 }
 
 .composer-file-name {
@@ -554,9 +687,10 @@
 .composer-file-meta {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   overflow: hidden;
-  color: var(--text-secondary);
+  color: var(--text-muted);
+  font-size: var(--text-sub);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -567,19 +701,18 @@
 
 .composer-file-progress {
   position: absolute;
-  right: 8px;
-  bottom: 3px;
-  left: 8px;
-  height: 3px;
+  right: var(--space-2);
+  bottom: 2px;
+  left: var(--space-2);
+  height: 2px;
   appearance: none;
   border: 0;
-  border-radius: 2px;
-  background: var(--divider);
+  background: var(--border-divider);
   overflow: hidden;
 }
 
 .composer-file-progress::-webkit-progress-bar {
-  background: var(--divider);
+  background: var(--border-divider);
 }
 
 .composer-file-progress::-webkit-progress-value {
@@ -592,23 +725,26 @@
 
 .composer-file-remove {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: var(--space-1);
+  right: var(--space-1);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 20px;
   height: 20px;
   padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--text);
-  color: var(--bg);
+  border: var(--hairline) solid var(--border-control);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.composer-file-remove:hover {
+  background: var(--surface-pressed);
 }
 
 .composer-warning {
   width: min(var(--thread-width), 100%);
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
   color: var(--danger);
   font-size: var(--text-ui);
   text-align: center;
@@ -622,14 +758,13 @@
 
 .drop-overlay {
   position: absolute;
-  inset: 8px;
+  inset: var(--space-2);
   z-index: 20;
   display: flex;
   align-items: center;
   justify-content: center;
   border: 2px dashed var(--accent);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  background: var(--surface);
   pointer-events: none;
 }
 
@@ -639,22 +774,16 @@
   font-weight: var(--weight-medium);
 }
 
-/* ── Slash commands (reference UI) ── */
-.composer {
-  position: relative;
-}
-
+/* ── Slash commands ── */
 .slash-menu {
   position: absolute;
   right: 0;
-  bottom: calc(100% + 8px);
+  bottom: calc(100% + var(--space-2));
   left: 0;
   z-index: 10;
-  padding: 6px;
-  border: 1px solid var(--menu-border);
-  border-radius: 16px;
-  background: var(--menu-bg);
-  box-shadow: var(--menu-shadow);
+  padding: var(--space-1);
+  border: var(--hairline) solid var(--border-control);
+  background: var(--surface-overlay);
 }
 
 .slash-menu ul {
@@ -668,16 +797,16 @@
 .slash-option {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
   min-height: 44px;
-  padding: 0 10px;
-  border-radius: var(--radius-pill);
+  padding: 0 var(--space-3);
   cursor: pointer;
   font-size: var(--text-ui);
 }
 
+.slash-option:hover,
 .slash-option.is-active {
-  background: var(--menu-hover);
+  background: var(--surface-hover);
 }
 
 .slash-icon {
@@ -687,7 +816,7 @@
 
 .slash-detail {
   overflow: hidden;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -695,22 +824,31 @@
 .slash-end {
   flex: none;
   margin-left: auto;
-  color: var(--text-secondary);
+  color: var(--text-muted);
+}
+
+.slash-label {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-sub);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .slash-back {
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 10px;
+  gap: var(--space-1);
+  height: var(--control-height);
+  padding: 0 var(--space-3);
   border: 0;
+  border-bottom: var(--hairline) solid var(--border-divider);
   background: transparent;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
-/* ── Conversation operations (Phase 13a) ── */
+/* ── Conversation operations ── */
 /* Edit, delete and regenerate wait for the running reply. */
 .thread[data-running] .needs-idle {
   display: none;
@@ -719,12 +857,11 @@
 .msg-editor {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  width: min(100%, 640px);
-  padding: 12px 14px;
-  border-radius: var(--radius-bubble);
-  background: var(--bubble-bg);
-  color: var(--bubble-text);
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: var(--hairline) solid var(--accent-tint-strong);
+  background: var(--accent-tint);
 }
 
 .msg-editor textarea {
@@ -744,25 +881,21 @@
 .msg-editor-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 /* Matches marked after opening a chat from search. */
 ::highlight(chatui-search) {
-  background-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  background-color: var(--accent-tint-strong);
+  color: var(--text);
 }
 
-.sidebar-head-actions {
-  display: flex;
-  gap: 4px;
-}
-
-/* ── Tools and memory suggestions (D2, Phase 13b) ── */
+/* ── Tools and memory suggestions ── */
 .tool-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 8px;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
   padding: 0;
   list-style: none;
 }
@@ -770,16 +903,16 @@
 .tool-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--space-1);
   height: 26px;
-  padding: 0 10px;
-  border: 1px solid var(--pill-border);
-  border-radius: var(--radius-pill);
+  padding: 0 var(--space-2);
+  border: var(--hairline) solid var(--border-divider);
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .tool-chip.is-error {
+  border-color: var(--danger);
   color: var(--danger);
 }
 
@@ -790,35 +923,35 @@
 .proposals {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin: 8px 0;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
   padding: 0;
   list-style: none;
 }
 
 .proposal {
-  padding: 12px 14px;
-  border: 1px solid var(--divider);
-  border-radius: var(--radius-suggestion);
+  padding: var(--space-3) var(--space-4);
+  border: var(--hairline) solid var(--border-divider);
+  background: var(--surface-inset);
   font-size: var(--text-ui);
 }
 
 .proposal-head {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
   color: var(--accent);
 }
 
 .proposal-kind {
-  font-size: 12px;
+  font-size: var(--text-sub);
   font-weight: var(--weight-medium);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .proposal-title {
-  margin: 6px 0 2px;
+  margin: var(--space-1) 0 2px;
   font-weight: var(--weight-semibold);
 }
 
@@ -830,16 +963,16 @@
 
 .proposal-actions {
   display: flex;
-  gap: 8px;
-  margin-top: 10px;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
 }
 
-/* ── Files from replies (Phase 13c) ── */
+/* ── Files from replies ── */
 .artifact-cards {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 8px 0;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
   padding: 0;
   list-style: none;
 }
@@ -847,14 +980,17 @@
 .artifact-card {
   display: flex;
   align-items: center;
-  gap: 10px;
-  max-width: 280px;
-  padding: 10px 14px;
-  border: 1px solid var(--divider);
-  border-radius: var(--radius-suggestion);
-  background: var(--bg);
+  gap: var(--space-3);
+  max-width: 300px;
+  padding: var(--space-3) var(--space-4);
+  border: var(--hairline) solid var(--border-control);
+  background: var(--surface);
   color: var(--text);
   text-align: left;
+}
+
+.artifact-card:hover {
+  background: var(--surface-hover);
 }
 
 .artifact-card-text {
@@ -872,43 +1008,41 @@
 }
 
 .artifact-card-meta {
-  color: var(--text-secondary);
-  font-size: 12px;
+  color: var(--text-muted);
+  font-size: var(--text-sub);
 }
 
-/* ── Temporary chats (Phase 13f) ── */
+/* ── Temporary chats ── */
 .temporary-toggle {
-  height: 34px;
-  padding: 0 12px;
+  height: var(--control-height);
+  padding: 0 var(--space-3);
 }
 
 .temporary-toggle.is-on {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--bg);
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--text);
 }
 
 .temporary-badge {
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 4px;
-  padding: 2px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--hover);
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border: var(--hairline) solid var(--border-control);
+  border-left: var(--selected-bar) solid var(--accent);
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .temporary-intro {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   max-width: 520px;
-  /* Title and note read as one group, the same 28px above the composer as a
-     plain greeting. */
-  margin: 0 auto 28px;
+  margin: 0 auto var(--space-6);
   text-align: center;
 }
 
@@ -938,6 +1072,6 @@ html[data-phone] .temporary-toggle {
   }
 
   .dock {
-    padding-top: 8px;
+    padding-top: var(--space-2);
   }
 }

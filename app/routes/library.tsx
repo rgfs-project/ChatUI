@@ -122,7 +122,7 @@ export default function Library() {
                 trigger={
                   <button
                     type="button"
-                    className="pill-button"
+                    className="button"
                     aria-label={`Sort: ${SORTS.find((s) => s.id === sort)?.label ?? ""}`}
                   >
                     <ArrowDownUp size={16} aria-hidden />

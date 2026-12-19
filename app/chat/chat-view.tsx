@@ -22,7 +22,7 @@ import { UserBubble } from "./message";
 import { draftKey } from "./drafts";
 import { ViewerProvider, type ViewerImage } from "./viewer";
 import { useSearchMarks } from "./search-marks";
-import { useScrollIntent } from "./scroll-intent";
+import { useTranscriptScroll } from "./transcript-scroll";
 import { Suggestions } from "./suggestions";
 import { Transcript } from "./transcript";
 
@@ -117,7 +117,8 @@ export function ChatView() {
   const addFiles = useAddFiles(chat.userId, draftKey(chat.userId, conversationId));
   const [dragging, setDragging] = useState(false);
   const failure = result && !result.ok ? result.code : null;
-  const { scrollerRef, contentRef, state, jumpToLatest } = useScrollIntent(conversationId ?? "new");
+  const { scrollerRef, contentRef, spacerRef, belowFold, revealTurn, jumpToLatest } =
+    useTranscriptScroll(conversationId ?? "new");
   const { jumpRef } = chat;
   const visible = conversation !== null;
   useSearchMarks(visible, conversationId);
@@ -139,11 +140,11 @@ export function ChatView() {
           ? "No models are available. An admin needs to add a model server."
           : null;
   useEffect(() => {
-    jumpRef.current = jumpToLatest;
+    jumpRef.current = revealTurn;
     return () => {
       jumpRef.current = null;
     };
-  }, [jumpRef, jumpToLatest]);
+  }, [jumpRef, revealTurn]);
 
   const hasFiles = (event: DragEvent) => event.dataTransfer.types.includes("Files");
   return (
@@ -192,7 +193,7 @@ export function ChatView() {
               <div className="chat-error" role="alert">
                 <h1>This conversation does not exist.</h1>
                 <p>It may have been deleted, or the link may be wrong.</p>
-                <Link to={paths.newChat()} className="pill-button pill-primary">
+                <Link to={paths.newChat()} className="button button-primary">
                   Start a new chat
                 </Link>
               </div>
@@ -206,7 +207,7 @@ export function ChatView() {
                 </p>
                 <button
                   type="button"
-                  className="pill-button pill-danger"
+                  className="button button-danger"
                   disabled={!hydrated}
                   onClick={() => {
                     void chat.remove(conversationId, "this conversation");
@@ -248,13 +249,14 @@ export function ChatView() {
                 storedIds={storedIds}
               />
             ) : null}
+            <div className="thread-spacer" ref={spacerRef} aria-hidden />
           </div>
         </div>
         <StreamAnnouncer running={chat.running} lastReply={lastReply} />
         {/* Server HTML only: after hydration the layout effect does this job. */}
         {conversation && !hydrated ? <ScrollToLatestOnLoad /> : null}
         <div className="dock">
-          {state.hasNew && !state.pinned ? (
+          {belowFold ? (
             <button
               type="button"
               className="jump-latest"
@@ -277,9 +279,6 @@ export function ChatView() {
               <h1 className="greeting">{greetingFor(timeFormat.now)}</h1>
             )
           ) : null}
-          {!empty && !failure ? (
-            <p className="disclaimer">ChatUI can make mistakes. Check important info.</p>
-          ) : null}
           {modelNotice ? (
             <p className="composer-notice" role="status" data-testid="model-notice">
               {modelNotice}{" "}
@@ -295,6 +294,9 @@ export function ChatView() {
             </p>
           ) : null}
           {failure ? null : <Composer />}
+          {!empty && !failure ? (
+            <p className="disclaimer">ChatUI can make mistakes. Check important info.</p>
+          ) : null}
           {empty && !chat.hasDraft && !chat.temporaryDraft ? <Suggestions /> : null}
         </div>
       </div>

@@ -40,7 +40,7 @@ function General() {
     <Row label="Default model" hint="Used for new chats until you pick another.">
       <ModelMenu
         label="Default model"
-        triggerClassName="pill-button pill-select"
+        triggerClassName="button button-select"
         groups={models.data ?? []}
         selected={selected}
         loading={models.isPending}
@@ -81,7 +81,7 @@ function DeleteAllChats() {
     >
       <button
         type="button"
-        className="pill-button pill-danger"
+        className="button button-danger"
         onClick={() => {
           void (async () => {
             const yes = await confirm({
@@ -171,7 +171,7 @@ function ChangePassword() {
           </p>
         ) : null}
         <FormActions hint="Signs you out on every device, this one included.">
-          <button type="submit" className="pill-button pill-primary" disabled={busy}>
+          <button type="submit" className="button button-primary" disabled={busy}>
             Change password
           </button>
         </FormActions>
@@ -200,7 +200,7 @@ function LogOut() {
     <Row label="Log out on this device">
       <button
         type="button"
-        className="pill-button"
+        className="button"
         onClick={() => {
           void logout();
         }}

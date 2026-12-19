@@ -1,5 +1,5 @@
 import { Check, Copy, Pencil, RefreshCw, Square, Trash2, Volume2 } from "lucide-react";
-import { memo, useLayoutEffect, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AttachmentRef } from "@shared/attachments";
 import type { ProposalDto } from "@shared/memories";
 import { ProposalCards, ToolChips } from "./tool-chips";
@@ -71,7 +71,7 @@ function ReadAloudButton({ id, text }: { id: string; text: string }) {
   );
 }
 
-/** "Thought for 12s" from a stored duration (Phase 14b). */
+/** "Thought for 12s" from a duration: minutes once it passes a minute. */
 export function thoughtLabel(ms: number | null): string {
   if (ms === null) return "Thought";
   const seconds = Math.round(ms / 1000);
@@ -81,10 +81,56 @@ export function thoughtLabel(ms: number | null): string {
   return `Thought for ${String(minutes)}m ${String(seconds % 60)}s`;
 }
 
-export function Reasoning({ text, label = "Thought" }: { text: string; label?: string }) {
+/** What the reasoning summary says, as a pure function of the reply's state. */
+export interface ReasoningHeading {
+  text: string;
+  /** True while reasoning streams and no answer token has arrived. */
+  thinking: boolean;
+}
+
+export function reasoningHeading({
+  hasAnswer,
+  ms,
+}: {
+  hasAnswer: boolean;
+  ms: number | null;
+}): ReasoningHeading {
+  return hasAnswer
+    ? { text: thoughtLabel(ms), thinking: false }
+    : { text: "Thinking", thinking: true };
+}
+
+/**
+ * The collapsible reasoning block. Collapsed by default; the first answer
+ * token ends the sweep and collapses it again if the reader had opened it.
+ */
+export function Reasoning({
+  text,
+  label,
+  thinking = false,
+}: {
+  text: string;
+  label: string;
+  thinking?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const wasThinking = useRef(thinking);
+  useEffect(() => {
+    if (wasThinking.current && !thinking) setOpen(false);
+    wasThinking.current = thinking;
+  }, [thinking]);
   return (
-    <details className="reasoning" data-testid="reasoning">
-      <summary>{label}</summary>
+    <details
+      className="reasoning"
+      data-testid="reasoning"
+      open={open}
+      onToggle={(event) => {
+        setOpen(event.currentTarget.open);
+      }}
+    >
+      <summary>
+        <span className={`reasoning-label${thinking ? " is-thinking" : ""}`}>{label}</span>
+      </summary>
       <div className="reasoning-body selectable">{text}</div>
     </details>
   );
@@ -92,7 +138,7 @@ export function Reasoning({ text, label = "Thought" }: { text: string; label?: s
 
 const NO_ATTACHMENTS: readonly AttachmentRef[] = [];
 
-/** Edit in place: the bubble becomes an editor with Cancel and Send (reference UI). */
+/** Edit in place: the prompt block becomes an editor with Cancel and Send. */
 function UserEditor({
   messageId,
   initial,
@@ -155,10 +201,10 @@ function UserEditor({
         }}
       />
       <div className="msg-editor-actions">
-        <button type="button" className="pill-button" onClick={onDone}>
+        <button type="button" className="button" onClick={onDone}>
           Cancel
         </button>
-        <button type="submit" className="pill-button pill-primary" disabled={!changed || busy}>
+        <button type="submit" className="button button-primary" disabled={!changed || busy}>
           Send
         </button>
       </div>
@@ -241,7 +287,7 @@ export function UserBubble({
       data-message-id={messageId}
     >
       <MessageAttachments refs={attachments} />
-      {content ? <div className="bubble selectable">{content}</div> : null}
+      {content ? <div className="prompt selectable">{content}</div> : null}
       <div className="msg-actions">
         {pending === "sending" ? <span className="msg-note">Sending…</span> : null}
         {pending === "unknown" ? (
@@ -301,7 +347,10 @@ export const Message = memo(function Message({
   return (
     <div className="msg msg-assistant" data-testid="message-assistant" data-message-id={message.id}>
       {message.reasoning ? (
-        <Reasoning text={message.reasoning} label={thoughtLabel(message.thoughtMs)} />
+        <Reasoning
+          text={message.reasoning}
+          label={reasoningHeading({ hasAnswer: true, ms: message.thoughtMs }).text}
+        />
       ) : null}
       <ToolChips names={message.tools} />
       {message.content ? <Markdown>{message.content}</Markdown> : null}

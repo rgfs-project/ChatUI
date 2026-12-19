@@ -25,7 +25,7 @@ export class ErrorBoundary extends Component<
         <p>This part of the page could not be shown.</p>
         <button
           type="button"
-          className="pill-button"
+          className="button"
           onClick={() => {
             this.props.onRetry?.();
             this.setState({ failed: false });

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { useUi } from "../lib/ui-context";
 import { IconButton } from "./icon-button";
 
-/** Header of a full page (Library, Profile): the sidebar toggle, a title and actions. */
+/** Header of a full page (Library, Profile): the wordmark left, the title right. */
 export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
   const { setSidebarOpen } = useUi();
   return (
@@ -18,9 +18,12 @@ export function PageHeader({ title, children }: { title: string; children?: Reac
         >
           <PanelLeft size={20} aria-hidden />
         </IconButton>
-        <h1 className="header-title">{title}</h1>
+        <span className="header-brand">ChatUI</span>
       </div>
-      <div className="header-end">{children}</div>
+      <div className="header-end">
+        <h1 className="header-title">{title}</h1>
+        {children}
+      </div>
     </header>
   );
 }

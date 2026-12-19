@@ -948,6 +948,96 @@ Approved by the project owner on 2026-10-31. The design and residual risks are i
   - no font requests;
   - keyboard-only sign-in, send, file picker, Settings and Administration, with a visible focus ring.
 
+## The rebuild: flat and square, and the two transcript mechanics
+
+The interface was rebuilt from the tokens up to one visual language. It is a
+decision record as well as a description: every rule below has a gate.
+
+### D-06: zero radius, no shadow, one accent
+
+- **Tokens are the only place a value exists.** `app/styles/tokens.css` holds the
+  type scale, the 4px space scale, the geometry, the motion durations and the
+  light palette; `themes.css` swaps values for dark mode, interface size, code
+  size and motion. No component writes a hex colour, a font size or a duration.
+- **`--chui-radius: 0` and no shadow tokens.** `tokens.css` declares the one
+  `border-radius` in the application (`* { border-radius: var(--chui-radius) }`);
+  no other file declares a radius or a shadow at all, so "flat" is one edit and
+  "rounded" cannot creep back through a component. `tests/client/tokens-contrast.test.ts`
+  (INV-64) fails if any other CSS file declares either.
+- **One accent, blue, in both themes.** `--accent: #1a5fd0` (light) and
+  `#6ea0f5` (dark) drive focus, selection and the send button and nothing else.
+  There is no second colour: tones use the accent or `--danger`, never a third
+  hue. The accent picker is retired (see "Deviations"); a cookie written by an
+  older build resolves to blue.
+- **Affordance without radius or elevation** is carried by states, and every
+  one of them is in the cascade rather than in a component:
+  rest = surface fill + 1px `--border-control`; hover = one surface step
+  (`--surface-hover`); pressed = two (`--surface-pressed`); focus = a 2px accent
+  outline offset by 2px, in both themes; selected = accent-tinted fill, a 1px
+  accent border and a 2px accent bar on the leading edge of a row; disabled =
+  muted text and a dashed border, so unavailability never depends on colour.
+- **The border is the hit area.** Because nothing else defines a control's
+  shape, `--border-control` clears 3:1 against every surface it is drawn on
+  (`#7d858d` light, `#6b747e` dark), while decorative dividers stay below it
+  (`--border-divider`). INV-63 checks the ratios in both themes from the token
+  files; the axe gate checks the rendered pages.
+- **Icon buttons are glyph-defined, not border-defined.** An icon-only control
+  inside content carries its meaning in the glyph (4.5:1 against its surface)
+  and grows its border and fill on hover, press and focus, so a transcript
+  action row stays quiet while remaining unmistakably operable.
+- **Layout.** A fixed 276px sidebar on the panel surface with a 1px divider, a
+  fluid main column, a 56px header carrying the wordmark on the left and the
+  chat (or page) title on the right, a 768px thread, and a square composer.
+- **Renamed classes.** `.pill-button` → `.button` (with `-primary`/`-danger`),
+  `.pill-select` → `.button-select`, `.bubble` → `.prompt`: a class may not
+  describe a shape the design forbids. No behavioural assertion changed; two
+  selectors did.
+- **What did not change:** the type scale values, the spacing rhythm, the icon
+  family (Lucide, one stroke width), motion honouring `prefers-reduced-motion`,
+  the single polite live region, the theme resolved before first paint with no
+  inline script, and every behavioural test.
+
+### D-02: the push-up transcript (replaces pinned-to-bottom auto-scroll)
+
+- **Sending pushes the prompt to the top** of the transcript viewport and leaves
+  a spacer under the turn: `spacerHeight = max(0, viewport − turnHeight)`, where
+  the turn is the prompt and the reply under it. That is what lets a short
+  conversation still bring its prompt to the top.
+- **The reply grows by δ, the spacer gives back exactly δ**, so the prompt never
+  moves and nothing else reflows; the arithmetic (with its zero clamps) lives in
+  `app/chat/transcript-scroll.ts` and is tested without a DOM (INV-66).
+- **The view never follows the stream.** Once the reply passes the fold it
+  continues below and the scroll position stays put. "Jump to latest" is the
+  only control that moves the view on request; it is offered exactly while text
+  is off screen (`isBelowFold`) and lands on the end of the content, never in
+  the spacer's blank (`endTarget`).
+- **Opening a conversation** shows its latest message: the pre-paint script
+  scrolls to the end before hydration, and the hook re-applies the same target
+  (scroll height minus the spacer).
+- **One deliberate jump, then a short hold.** The push-up scroll is instant, not
+  smooth: a smooth animation is aborted by the spacer shrinking under every new
+  token. For 1.5s afterwards the hook re-aligns the newest prompt if the layout
+  shifts around it (the optimistic prompt becomes the stored one and gains its
+  time separator), and stops the moment the reader scrolls, touches or clicks.
+- **Removed:** `app/chat/scroll-intent.ts` and its pin/unpin state machine,
+  replaced by `tests/client/transcript-scroll.test.ts`.
+
+### D-03: the reasoning label
+
+- While reasoning streams and no answer token has arrived the summary reads
+  **"Thinking"**, collapsed by default, with a single band of light sweeping the
+  letters (`background-clip: text`, 250% background, 1.4s linear, never
+  reversing). On the first answer token the animation stops and the label
+  becomes "Thought for Ns" from the measured reasoning time; if the reader had
+  opened the block it collapses again.
+- **`reasoningHeading({ hasAnswer, ms })`** in `app/chat/message.tsx` is the
+  whole state machine, so it is unit tested (INV-65). The sweep is CSS inside
+  `@media (prefers-reduced-motion: no-preference)`, with the explicit
+  reduced-motion setting cancelling it too; the test asserts that guard, and no
+  inline style or script is involved, so the hash-pinned CSP holds.
+- The streaming caret is a pseudo-element on the last block of the live reply,
+  so a token never changes the reply's DOM shape.
+
 ## Security review (Phase 16)
 
 The review, with each control's code and test and the open exceptions, is in [SECURITY.md](SECURITY.md). Phase 16 added:
@@ -1038,6 +1128,30 @@ All runtime JS/CSS/icons are built into `build/client` and served from the ChatU
   - `meta.json` adds `version`, `width` and `height` to the contract's fields.
   - Raw control characters in a multipart filename make the request invalid (`400`).
 - **Library and profile (Phase 12b).** These are additions to the package; the storage layout gains `profile/` (canonical) next to `attachments/`. Library uploads are `saved` attachments, outside the pending/linked lifecycle of contracts §7.
+- **Visual language (rebuild, D-06).** The flat and square language replaces the
+  earlier reference-derived one: zero radius everywhere, no shadow tokens, white
+  panels on a pale grey page, and a single blue accent in both themes instead of
+  a selection of six. The accent picker is retired from Settings → Appearance
+  (the stored cookie value is still parsed, and resolves to blue), the header
+  carries the wordmark on the left and the title on the right, a user prompt is
+  a bordered tinted block rather than a bubble, and reply avatars are square.
+  Reason: a monochrome-radius-shadow language with a per-user accent is the
+  generic look the rebuild exists to avoid, and one accent keeps contrast
+  decisions auditable in two themes instead of twelve.
+- **Profile photo shapes (rebuild, D-06).** The circle/rounded/oval/flower/cookie
+  masks are gone with the radius: every avatar is a square. The `shape` field
+  stays in the profile DTO so stored profiles keep parsing; the picker is
+  removed.
+- **Transcript scrolling (D-02).** The push-up model replaces pinned-to-bottom
+  auto-scroll, and the reasoning label (D-03) gains its "Thinking" sweep. Both
+  are described above; `tests/e2e/chat-ui.spec.ts` and
+  `tests/client/transcript-scroll.test.ts` changed with them, and no behaviour
+  was dropped silently.
+- **Reference measurements (rebuild).** `tests/e2e/measurements.json` was
+  re-measured from the built app under the new tokens, with the old
+  `border-radius`/`box-shadow` expectations replaced by `0px`/`none`. The audit
+  still fails if the language drifts between phases; only its reference values
+  changed.
 - **Workflow.** The project owner authorized autonomous phase execution with commits pushed to `main` on GitHub. The spec's plan-approval pause and local-only commits don't apply to this repository.
 
 ## Reliability (Phase 17)
@@ -1114,3 +1228,7 @@ Tests name the invariant in their title (e.g. `INV-01: …`). "Pending" rows are
 | INV-60 | Unfinished recovery state is durable, recovered in the documented order exactly once, and recovery never recreates or undoes a user deletion                                                                                | 3, 6, 13b, 13c  | Phase 3 portion: `server/storage/recovery.ts` (`resolvePendingRecord`, startup order)                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `tests/server/conversations.test.ts` (INV-60 crash cases)                                                                                                                                                                                                                                     | Implemented (3, 6, 13b, 13c, 13d); mutation-audited (Phase 17)   |
 | INV-61 | Account closure is exclusive: after it begins, no request, late writer or recovery step modifies or recreates that account's data                                                                                           | 10              | `AdminService.closeAccount` (closing → revoke → cancel → drain → rename to `_system/deleting` → remove; `recoverClosures` at startup); `ensureDirUnder` refuses to recreate a removed account root (`AccountGoneError`); `SendService.persistOutcome` skips closing accounts                                                                                                                                                                                                                                                                | `tests/server/admin.test.ts` (INV-61 mid-generation delete, crash-resume)                                                                                                                                                                                                                     | Implemented (10)                                                 |
 | INV-62 | Generation admission, SSE connections, observer queues, provider responses, password hashing and upload reservations are bounded; overload is rejected, not queued without limit                                            | 2, 4, 6, 12, 16 | Global and per-provider admission in `GenerationManager`; `MAX_ACTIVE_GENERATIONS_PER_USER`; `MAX_SSE_PER_USER`/`MAX_SSE_TOTAL` (`SseConnections`); `PROVIDER_MAX_RESPONSE_BYTES` in `llamacpp.ts`; byte-bounded observer queue in `sse.ts`; password hashing queue; upload quota reservations and `MAX_UPLOADS_PER_USER` in `AttachmentStore.ingest`; Phase 16: per-account route rates (`server/auth/route-limits.ts`), header, request-time and connection limits (`server/http-server.ts`)                                              | `tests/server/generations.test.ts` (admission, cap, slow observer), `tests/server/auth.test.ts`, `tests/server/streaming.test.ts`, `tests/server/attachments.test.ts` (parallel uploads vs quota, size limit mid-stream), `tests/server/security.test.ts`                                     | Implemented (2, 4, 6, 12)                                        |
+| INV-63 | Colour tokens meet WCAG 2.2 AA in both themes: control borders clear 3:1 against every surface they are drawn on, and text and the accent clear 4.5:1                                                                       | Rebuild         | `app/styles/tokens.css`, `app/styles/themes.css`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `tests/client/tokens-contrast.test.ts` (INV-63), `tests/e2e/a11y.spec.ts` (axe, both themes)                                                                                                                                                                                                  | Implemented (rebuild)                                            |
+| INV-64 | The interface stays flat: the only `border-radius` and the only radius value live in the token file, no `box-shadow` is declared anywhere, and the radius is 0                                                              | Rebuild         | `app/styles/tokens.css` (`--chui-radius`, universal rule)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `tests/client/tokens-contrast.test.ts` (INV-64), `tests/e2e/measurements.spec.ts` (`border-radius: 0px` on every control)                                                                                                                                                                     | Implemented (rebuild)                                            |
+| INV-65 | The reasoning summary reads "Thinking" while reasoning streams with no answer, becomes "Thought for Ns" on the first answer token, collapses on that switch, and never animates under reduced motion                        | Rebuild         | `reasoningHeading` in `app/chat/message.tsx`, `Reasoning`, `.reasoning-label` in `app/styles/chat.css`                                                                                                                                                                                                                                                                                                                                                                                                                                      | `tests/client/reasoning-label.test.ts` (INV-65)                                                                                                                                                                                                                                               | Implemented (rebuild)                                            |
+| INV-66 | The transcript never moves under the reader: sending pushes the prompt to the top, the reply's growth shrinks the spacer by exactly its delta, and only "Jump to latest" moves the view on request                          | Rebuild         | `app/chat/transcript-scroll.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `tests/client/transcript-scroll.test.ts` (INV-66), `tests/e2e/chat-ui.spec.ts` (push-up, holds still, jump)                                                                                                                                                                                   | Implemented (rebuild)                                            |

@@ -84,7 +84,7 @@ const SAMPLES: [string, Turn[]][] = [
       {
         user: "Plan a Sunday roast for six friends, with a shopping list.",
         assistant:
-          "## Menu\n\n- Roast chicken with lemon and thyme\n- Crispy potatoes\n- Honey-glazed carrots\n- Gravy\n\n## Shopping list\n\n| Item | Amount |\n|---|---|\n| Whole chicken | 2 × 1.6 kg |\n| Potatoes | 2 kg |\n| Carrots | 1 kg |\n| Lemons | 2 |\n\nStart the potatoes 75 minutes before you want to eat.",
+          "## Menu\n\n- Roast chicken with lemon and thyme\n- Crispy potatoes\n- Honey-glazed carrots\n- Gravy\n\n## Shopping list\n\n| Item | Amount |\n|---|---|\n| Whole chicken | 2 × 1.6 kg |\n| Potatoes | 2 kg |\n| Carrots | 1 kg |\n| Lemons | 2 |\n\n**Tip:** start the potatoes 75 minutes before you want to eat, so they crisp while the chicken rests.",
       },
     ],
   ],

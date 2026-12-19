@@ -59,7 +59,7 @@ export function InstanceSection() {
         <select
           id="admin-registration"
           name="registrationMode"
-          className="pill-button pill-select native-select"
+          className="button button-select native-select"
           defaultValue={data.registrationMode ?? "env"}
         >
           <option value="env">As configured on the server</option>
@@ -70,7 +70,7 @@ export function InstanceSection() {
       <Row label="Default model for new chats" hint="Members can still pick another.">
         <ModelMenu
           label="Instance default model"
-          triggerClassName="pill-button pill-select"
+          triggerClassName="button button-select"
           groups={groups}
           selected={chosen ? [chosen.providerId, chosen.modelId] : null}
           loading={modelsState === "loading"}
@@ -139,7 +139,7 @@ export function InstanceSection() {
         />
       </Row>
       <FormActions>
-        <button type="submit" className="pill-button pill-primary">
+        <button type="submit" className="button button-primary">
           Save
         </button>
       </FormActions>
@@ -162,7 +162,7 @@ export function MaintenanceSection() {
           </div>
           <button
             type="button"
-            className="pill-button"
+            className="button"
             onClick={() =>
               void act(
                 () => apiJson("/api/admin/maintenance/rebuild-index", { method: "POST", json: {} }),
@@ -180,7 +180,7 @@ export function MaintenanceSection() {
           </div>
           <button
             type="button"
-            className="pill-button"
+            className="button"
             onClick={() =>
               void act(() => apiJson("/api/admin/models/refresh", { method: "POST" }), {
                 done: "Models refreshed.",

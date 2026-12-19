@@ -113,7 +113,7 @@ export function ProvidersSection() {
         <Row label="Model servers" hint="Where this instance gets its models from.">
           <button
             type="button"
-            className="pill-button"
+            className="button"
             onClick={() => {
               setEditing({ mode: "create" });
             }}
@@ -293,14 +293,14 @@ export function ProvidersSection() {
           <div className="dialog-actions">
             <button
               type="button"
-              className="pill-button"
+              className="button"
               onClick={() => {
                 setEditing(null);
               }}
             >
               Cancel
             </button>
-            <button type="submit" className="pill-button pill-primary">
+            <button type="submit" className="button button-primary">
               Save
             </button>
           </div>

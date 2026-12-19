@@ -80,7 +80,7 @@ export default function Login({ loaderData }: Route.ComponentProps) {
               {error}
             </p>
           ) : null}
-          <button type="submit" className="pill-button pill-primary auth-submit" disabled={busy}>
+          <button type="submit" className="button button-primary auth-submit" disabled={busy}>
             Sign in
           </button>
         </form>

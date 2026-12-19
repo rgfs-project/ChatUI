@@ -138,7 +138,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         </p>
         <h1>{title}</h1>
         <p className="auth-note">{message}</p>
-        <a className="pill-button pill-primary" href={paths.newChat()}>
+        <a className="button button-primary" href={paths.newChat()}>
           Go to ChatUI
         </a>
       </div>

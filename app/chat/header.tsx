@@ -20,7 +20,7 @@ import { useQuery } from "@tanstack/react-query";
 import { preferencesQuery } from "../lib/query/queries";
 import { useConversationOps } from "./conversation-ops";
 import { memo } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { paths } from "../lib/paths";
 import { useUi } from "../lib/ui-context";
 import { IconButton } from "../ui/icon-button";
@@ -83,6 +83,11 @@ export const Header = memo(function Header() {
             <SquarePen size={20} aria-hidden />
           </IconButton>
         ) : null}
+        <Link to={paths.newChat()} className="header-brand">
+          ChatUI
+        </Link>
+      </div>
+      <div className="header-end">
         {conversation ? (
           <h1 className="header-title" title={conversation.title}>
             {conversation.title}
@@ -108,12 +113,10 @@ export const Header = memo(function Header() {
             }}
           />
         )}
-      </div>
-      <div className="header-end">
         {conversationId === null ? (
           <button
             type="button"
-            className={`pill-button temporary-toggle${temporaryDraft ? " is-on" : ""}`}
+            className={`button temporary-toggle${temporaryDraft ? " is-on" : ""}`}
             aria-pressed={temporaryDraft}
             onClick={() => {
               setTemporaryDraft(!temporaryDraft);

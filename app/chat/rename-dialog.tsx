@@ -40,10 +40,10 @@ export function RenameDialog() {
             autoFocus
           />
           <div className="dialog-actions">
-            <button type="button" className="pill-button" onClick={closeRename}>
+            <button type="button" className="button" onClick={closeRename}>
               Cancel
             </button>
-            <button type="submit" className="pill-button pill-primary" disabled={busy}>
+            <button type="submit" className="button button-primary" disabled={busy}>
               Save
             </button>
           </div>

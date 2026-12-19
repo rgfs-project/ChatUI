@@ -1,9 +1,14 @@
-/* The fixed shell: sidebar, main column and header. The document never scrolls. */
+/*
+ * The shell: a fixed sidebar and a fluid main column. Two surfaces, one 1px
+ * hairline between them, no elevation anywhere. The document never scrolls;
+ * the transcript and each page body do.
+ */
 .app {
   display: flex;
-  /* The UI size setting zooms the body; the shell still fills the viewport. */
+  /* The interface size setting zooms the body; the shell still fills the viewport. */
   height: calc(100dvh / var(--ui-zoom));
   overflow: hidden;
+  background: var(--page);
   font-size: var(--text-ui);
   line-height: var(--lh-ui);
 }
@@ -14,6 +19,7 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
+  background: var(--surface);
 }
 
 /* ── Sidebar ── */
@@ -23,8 +29,8 @@
   flex-direction: column;
   width: var(--sidebar-width);
   min-height: 0;
-  background: var(--bg);
-  box-shadow: inset -1px 0 0 var(--divider);
+  border-right: var(--hairline) solid var(--border-divider);
+  background: var(--surface);
 }
 
 .sidebar-collapsed .sidebar {
@@ -36,21 +42,35 @@
   flex: none;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-2);
   height: var(--bar-height);
-  padding: 0 7px 0 16px;
+  padding: 0 var(--space-2) 0 var(--space-4);
+  border-bottom: var(--hairline) solid var(--border-divider);
 }
 
 .brand {
   font-size: var(--text-brand);
   font-weight: var(--weight-semibold);
   line-height: var(--lh-brand);
+  letter-spacing: -0.01em;
   text-decoration: none;
+}
+
+.brand:hover {
+  text-decoration: underline;
+  text-decoration-thickness: var(--hairline);
+  text-underline-offset: 4px;
+}
+
+.sidebar-head-actions {
+  display: flex;
+  gap: var(--space-1);
 }
 
 .sidebar-scroll {
   flex: 1;
   min-height: 0;
-  padding: 7px 6px 0;
+  padding: var(--space-2) var(--space-2) 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
@@ -60,66 +80,81 @@
   display: none;
 }
 
+/* ── Sidebar rows ──
+ * Rest is transparent with a reserved 2px left bar, so a row that becomes
+ * selected never shifts the text beside it. */
 .side-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   width: 100%;
   height: var(--row-height);
-  padding: 6px 10px;
-  border: 0;
-  border-radius: var(--radius-row);
+  padding: 0 var(--space-2) 0 calc(var(--space-3) - var(--selected-bar));
+  border: var(--hairline) solid transparent;
   background: transparent;
   color: var(--text);
   font-size: var(--text-ui);
   line-height: var(--lh-ui);
   text-align: left;
   text-decoration: none;
+  transition:
+    background-color var(--motion) var(--ease),
+    border-color var(--motion) var(--ease);
 }
 
-/* The same 4px between rows everywhere (sidebar, chat lists, settings). */
+.side-row:hover {
+  background: var(--surface-hover);
+}
+
+.side-row:active {
+  background: var(--surface-pressed);
+}
+
+.side-row.is-active,
+.side-row[aria-current="page"] {
+  border-color: var(--accent);
+  border-left: var(--selected-bar) solid var(--accent);
+  background: var(--accent-tint);
+}
+
+/* The same 2px between rows everywhere. */
 .sidebar-scroll > .side-row + .side-row {
-  margin-top: 4px;
-}
-
-.side-row.is-active {
-  background: var(--hover);
+  margin-top: 2px;
 }
 
 .side-heading {
-  margin: 22px 0 4px;
+  margin: var(--space-4) 0 var(--space-1);
   font-size: inherit;
+  font-weight: inherit;
 }
 
-/*
- * "Recents" folds its list. The button has the chat rows' box (full width,
- * row height, padding, corners, hover); the chevron shows on hover, focus or
- * when folded.
- */
 .side-label {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   width: 100%;
   height: var(--row-height);
-  padding: 6px 10px;
-  border: 0;
-  border-radius: var(--radius-row);
+  padding: 0 var(--space-2) 0 calc(var(--space-3) - var(--selected-bar));
+  border: var(--hairline) solid transparent;
+  border-left: var(--selected-bar) solid transparent;
   background: transparent;
-  color: var(--text-secondary);
-  font-size: var(--text-label);
+  color: var(--text-muted);
+  font-size: var(--text-sub);
   font-weight: var(--weight-semibold);
-  line-height: var(--lh-label);
+  letter-spacing: 0.06em;
+  line-height: var(--lh-sub);
   text-align: left;
+  text-transform: uppercase;
 }
 
+.side-label:hover,
 .side-label:focus-visible {
-  background: var(--hover);
+  color: var(--text-secondary);
 }
 
 .side-label-chevron {
   opacity: 0;
-  transition: transform var(--motion) ease;
+  transition: transform var(--motion) var(--ease);
 }
 
 .side-label:hover .side-label-chevron,
@@ -134,50 +169,59 @@
 
 .side-note {
   margin: 0;
-  padding: 6px 10px;
-  color: var(--text-secondary);
+  padding: var(--space-1) var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .chat-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Room at the end of the scroll only: between sections it made the gap above
-   Recents 8px taller than the one above Projects. */
 .chat-list:last-child {
-  padding-bottom: 8px;
+  padding-bottom: var(--space-2);
 }
 
+/* ── Conversation row ── */
 .chat-row {
   position: relative;
   display: flex;
   align-items: center;
   height: var(--row-height);
-  border-radius: var(--radius-row);
+  border: var(--hairline) solid transparent;
+  border-left: var(--selected-bar) solid transparent;
 }
 
-/* Keyboard focus only: a clicked row (a project toggle keeps focus) must not
-   stay highlighted next to the open chat. */
-.chat-row.is-active,
+.chat-row:hover,
 .chat-row:has(.chat-link:focus-visible),
 .chat-row:has(.row-menu[data-state="open"]) {
-  background: var(--hover);
+  background: var(--surface-hover);
+}
+
+.chat-row.is-active {
+  border-color: var(--accent);
+  border-left: var(--selected-bar) solid var(--accent);
+  background: var(--accent-tint);
+}
+
+.chat-row.is-active .chat-link {
+  color: var(--text);
 }
 
 .chat-link {
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   min-width: 0;
   height: 100%;
-  padding: 6px 10px;
-  border-radius: var(--radius-row);
+  padding: 0 var(--space-2);
   text-decoration: none;
 }
 
@@ -203,13 +247,19 @@
   display: none;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  margin-right: 4px;
-  border: 0;
-  border-radius: var(--radius-label);
+  width: 26px;
+  height: 26px;
+  margin-right: var(--space-1);
+  padding: 0;
+  border: var(--hairline) solid transparent;
   background: transparent;
   color: var(--text-secondary);
+}
+
+.row-menu:hover {
+  border-color: var(--border-control);
+  background: var(--surface-pressed);
+  color: var(--text);
 }
 
 .chat-row:hover .row-menu,
@@ -224,33 +274,33 @@
   margin-right: 0;
 }
 
+/* ── Account row ── */
 .sidebar-foot {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 64px;
-  /* Same 6 px inset as every other sidebar row (all rows share one width). */
-  padding: 6px;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-top: var(--hairline) solid var(--border-divider);
 }
 
 .profile-row {
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   min-width: 0;
-  height: 52px;
-  /* The avatar stays 14 px from the sidebar edge. */
-  padding: 0 8px;
-  border: 0;
-  border-radius: var(--radius-row);
+  height: 48px;
+  padding: 0 var(--space-2);
+  border: var(--hairline) solid transparent;
   background: transparent;
   text-align: left;
 }
 
+.profile-row:hover,
 .profile-row[data-state="open"] {
-  background: var(--hover);
+  border-color: var(--border-control);
+  background: var(--surface-hover);
 }
 
 .avatar {
@@ -261,9 +311,8 @@
   width: 24px;
   height: 24px;
   overflow: hidden;
-  border-radius: 50%;
   background: var(--avatar);
-  color: #ffffff;
+  color: var(--text-inverse);
   font-size: 9px;
   font-weight: var(--weight-semibold);
 }
@@ -276,26 +325,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-/* Photo shapes (Phase 12b): masks are same-origin SVGs in /shapes. */
-.avatar.shape-rounded {
-  border-radius: 28%;
-}
-
-.avatar.shape-oval {
-  border-radius: 0;
-  clip-path: ellipse(40% 50%);
-}
-
-.avatar.shape-flower,
-.avatar.shape-cookie {
-  border-radius: 0;
-  mask: url("/shapes/flower.svg") center / contain no-repeat;
-}
-
-.avatar.shape-cookie {
-  mask-image: url("/shapes/cookie.svg");
 }
 
 .avatar-large {
@@ -313,9 +342,9 @@
 }
 
 .profile-role {
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 16px;
+  color: var(--text-muted);
+  font-size: var(--text-sub);
+  line-height: var(--lh-sub);
 }
 
 .profile-row .avatar,
@@ -346,13 +375,15 @@
 
 .profile-name {
   overflow: hidden;
-  font-size: 14px;
-  line-height: 18px;
+  font-size: var(--text-ui);
+  line-height: var(--lh-label);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* ── Header ── */
+/* ── Header ──
+ * The wordmark on the left, the chat (or page) title on the right, one
+ * hairline under the whole bar. */
 .chat-header {
   position: absolute;
   inset: 0 0 auto;
@@ -360,18 +391,35 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
+  gap: var(--space-3);
   height: var(--bar-height);
-  padding: 0 7px;
-  background: var(--bg);
+  padding: 0 var(--space-3) 0 var(--space-5);
+  border-bottom: var(--hairline) solid var(--border-divider);
+  background: var(--surface);
 }
 
 .header-start,
 .header-end {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   min-width: 0;
+}
+
+.header-end {
+  justify-content: flex-end;
+}
+
+.header-brand {
+  font-size: var(--text-brand);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-brand);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.header-brand:hover {
+  color: var(--accent);
 }
 
 .app:not(.sidebar-collapsed) .sidebar-open {
@@ -381,29 +429,34 @@
 .model-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   min-width: 0;
-  height: var(--icon-button);
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--radius-row);
+  height: var(--control-height);
+  padding: 0 var(--space-2);
+  border: var(--hairline) solid transparent;
   background: transparent;
-  font-size: var(--text-brand);
-  line-height: var(--lh-brand);
+  font-size: var(--text-ui);
+  line-height: var(--lh-ui);
+}
+
+.model-trigger:hover {
+  border-color: var(--border-control);
+  background: var(--surface-hover);
 }
 
 .model-trigger[data-state="open"] {
-  background: var(--hover);
+  border-color: var(--border-control);
+  background: var(--surface-pressed);
 }
 
 .header-title {
   min-width: 0;
   margin: 0;
-  padding: 0 8px;
+  padding: 0 var(--space-2);
   overflow: hidden;
-  font-size: var(--text-brand);
-  font-weight: var(--weight-regular);
-  line-height: var(--lh-brand);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-medium);
+  line-height: var(--lh-ui);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -421,12 +474,13 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
+  background: var(--surface);
 }
 
 .page-body {
   flex: 1;
   min-height: 0;
-  padding: calc(var(--bar-height) + 8px) 24px 48px;
+  padding: calc(var(--bar-height) + var(--space-5)) var(--space-6) var(--space-7);
   overflow-y: auto;
 }
 
@@ -441,16 +495,16 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 16px;
+  gap: var(--space-2);
+  padding: var(--space-4);
   text-align: center;
 }
 
 .page-message h1 {
   margin: 0;
-  font-size: var(--text-greeting);
-  font-weight: var(--weight-regular);
-  line-height: var(--lh-greeting);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-medium);
+  line-height: var(--lh-heading);
 }
 
 .header-new-chat {
@@ -473,14 +527,14 @@
   z-index: 31;
   display: flex;
   width: min(var(--sidebar-width), 85vw);
-  background: var(--bg);
-  box-shadow: var(--dialog-shadow);
+  border-right: var(--hairline) solid var(--border-control);
+  background: var(--surface);
 }
 
 .drawer .sidebar {
   display: flex;
   width: 100%;
-  box-shadow: none;
+  border-right: 0;
 }
 
 /* Narrow desktop windows: width rules keep the layout usable (not the phone layout). */
@@ -501,7 +555,7 @@
   }
 }
 
-/* ── Projects (Phase 13g) ── */
+/* ── Projects ── */
 .project-item {
   list-style: none;
 }
@@ -509,7 +563,7 @@
 .project-toggle {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   width: 100%;
   border: 0;
   background: transparent;
@@ -519,25 +573,25 @@
 }
 
 .project-chats {
-  padding-top: 4px;
-  padding-left: 16px;
+  padding-top: 2px;
+  padding-left: var(--space-4);
 }
 
 .project-empty {
-  padding-left: 34px;
+  padding-left: var(--space-6);
 }
 
 .project-choices {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-2);
   padding: 0;
   list-style: none;
 }
 
 .project-current {
   margin-left: auto;
-  color: var(--text-secondary);
-  font-size: 12px;
+  color: var(--text-muted);
+  font-size: var(--text-sub);
 }

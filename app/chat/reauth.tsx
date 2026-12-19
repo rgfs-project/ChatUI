@@ -105,10 +105,10 @@ export function ReauthDialog({
               </p>
             ) : null}
             <div className="dialog-actions">
-              <button type="button" className="pill-button" onClick={() => void otherAccount()}>
+              <button type="button" className="button" onClick={() => void otherAccount()}>
                 Use another account
               </button>
-              <button type="submit" className="pill-button pill-primary" disabled={busy}>
+              <button type="submit" className="button button-primary" disabled={busy}>
                 Sign in
               </button>
             </div>

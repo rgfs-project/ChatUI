@@ -55,7 +55,7 @@ export function NewMenu({ userId }: { userId: string }) {
         label="New"
         align="end"
         trigger={
-          <button type="button" className="pill-button pill-primary" aria-label="New">
+          <button type="button" className="button button-primary" aria-label="New">
             <Plus size={16} aria-hidden />
             <span>New</span>
           </button>

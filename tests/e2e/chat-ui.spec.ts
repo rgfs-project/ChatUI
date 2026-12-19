@@ -26,7 +26,9 @@ test.describe("transcript and scrolling", () => {
     expect(doc.scroll).toBeLessThanOrEqual(doc.viewport);
     const s = await scrollState(page);
     expect(s.max).toBeGreaterThan(2_000);
-    expect(s.max - s.top).toBeLessThanOrEqual(2);
+    // The spacer's blank is not content: the view rests on the last message.
+    const spacer = await page.locator(".thread-spacer").evaluate((el) => el.clientHeight);
+    expect(s.max - s.top - spacer).toBeLessThanOrEqual(2);
     // Other specs may add turns to the seeded chat; it holds at least its own.
     expect(await page.getByTestId("message-user").count()).toBeGreaterThanOrEqual(
       LONG_CHAT_MESSAGES / 2 + 1,
@@ -41,7 +43,7 @@ test.describe("transcript and scrolling", () => {
     expect(found).toBe(true);
   });
 
-  test("streaming follows while pinned, holds still when scrolled up, and offers jump to latest", async ({
+  test("sending pushes the prompt to the top, the reply grows without moving the view, and jump to latest returns", async ({
     page,
   }) => {
     await signIn(page, `/chat/${longChat()}`);
@@ -49,31 +51,41 @@ test.describe("transcript and scrolling", () => {
     await send(page, "a long answer please");
     await page.getByTestId("live-reply").waitFor();
     await page.waitForTimeout(600);
-    // Pinned: the view follows the growing reply (a sample may land between a
-    // token and the follow-up scroll, so allow a few lines).
-    let s = await scrollState(page);
-    expect(s.max - s.top).toBeLessThanOrEqual(160);
-    // The user scrolls up: growth no longer moves the viewport.
-    await page.mouse.move(700, 400);
-    await page.mouse.wheel(0, -1_500);
-    await page.waitForTimeout(300);
+    // The prompt the reader just sent sits at the top, under the header.
+    const promptOffset = () =>
+      page.evaluate(() => {
+        const scroller = document.getElementById("transcript-scroller");
+        const prompts = document.querySelectorAll('[data-testid="message-user"]');
+        const prompt = prompts[prompts.length - 1];
+        if (!scroller || !prompt) return Number.NaN;
+        const header = Number.parseFloat(
+          getComputedStyle(scroller).getPropertyValue("--bar-height").trim(),
+        );
+        return (
+          prompt.getBoundingClientRect().top -
+          scroller.getBoundingClientRect().top -
+          (Number.isFinite(header) ? header : 0)
+        );
+      });
+    // The smooth push-up settles with the prompt just under the header.
+    await expect
+      .poll(async () => Math.abs(await promptOffset()), { timeout: 5_000 })
+      .toBeLessThanOrEqual(4);
+    // The view never follows the stream: text lands below the fold instead.
     const held = (await scrollState(page)).top;
     await page.waitForTimeout(1_200);
-    s = await scrollState(page);
-    expect(Math.abs(s.top - held)).toBeLessThanOrEqual(1);
+    expect(Math.abs((await scrollState(page)).top - held)).toBeLessThanOrEqual(1);
     const jump = page.getByRole("button", { name: "Jump to latest" });
     await expect(jump).toBeVisible();
+    const away = await scrollState(page);
     await jump.click();
-    s = await scrollState(page);
-    expect(s.max - s.top).toBeLessThanOrEqual(160);
+    await page.waitForTimeout(250);
+    const landed = await scrollState(page);
+    // It reaches the end as of the click; the reply goes on growing below it,
+    // which is exactly what the jump control is for.
+    expect(landed.top).toBeGreaterThan(away.top + 100);
+    expect(landed.max - landed.top).toBeLessThan(away.max - away.top);
     await expect(storedReplies(page).last()).toContainText("Paragraph 39", { timeout: 30_000 });
-    // Once streaming ends the pinned view rests exactly at the bottom.
-    await expect
-      .poll(async () => {
-        const end = await scrollState(page);
-        return end.max - end.top;
-      })
-      .toBeLessThanOrEqual(2);
     // Incomplete structures rendered as they streamed and are complete now.
     await expect(storedReplies(page).last().locator("table")).toHaveCount(10);
     await expect(storedReplies(page).last().locator(".code-block")).toHaveCount(10);

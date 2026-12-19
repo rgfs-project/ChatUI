@@ -8,8 +8,9 @@ function initials(name: string): string {
 export const photoUrl = (version: string) => `/api/profile/photo?v=${version}`;
 
 /**
- * The signed-in user's picture in its chosen shape, or their initials. The
- * profile is dehydrated with the document, so the server renders the photo.
+ * The signed-in user's picture, or their initials, in a square like every
+ * other surface. The profile is dehydrated with the document, so the server
+ * renders the photo.
  */
 export function Avatar({
   userId,
@@ -24,7 +25,7 @@ export function Avatar({
   const version = profile?.photoVersion ?? null;
   return (
     <span
-      className={`avatar shape-${profile?.shape ?? "circle"}${size === "large" ? " avatar-large" : ""}${version ? " has-photo" : ""}`}
+      className={`avatar${size === "large" ? " avatar-large" : ""}${version ? " has-photo" : ""}`}
       aria-hidden
       // Initials are drawn by CSS: the avatar is decoration inside a named
       // button, and real text would not match the button's name.

@@ -1,4 +1,4 @@
-/* Source panel (Phase 13c): a lazy chunk with its own styles. */
+/* Source panel: a lazy chunk with its own styles. */
 .dialog.source-panel {
   inset: 0 0 0 auto;
   display: flex;
@@ -7,16 +7,16 @@
   height: 100dvh;
   max-height: none;
   padding: 0;
-  border-radius: 0;
+  border-width: 0 0 0 var(--hairline);
   transform: none;
 }
 
 .source-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 12px 12px 20px;
-  border-bottom: 1px solid var(--divider);
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
+  border-bottom: var(--hairline) solid var(--border-divider);
 }
 
 .source-title {
@@ -25,7 +25,7 @@
   flex-direction: column;
   min-width: 0;
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-ui);
   font-weight: var(--weight-semibold);
 }
 
@@ -36,15 +36,15 @@
 }
 
 .source-meta {
-  color: var(--text-secondary);
-  font-size: 13px;
-  font-weight: normal;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
 }
 
 .source-body {
   flex: 1;
   min-height: 0;
-  padding: 16px 20px 32px;
+  padding: var(--space-4) var(--space-5) var(--space-6);
   overflow: auto;
 }
 
@@ -79,23 +79,23 @@ html[data-phone] .source-meta a {
   outline: none;
 }
 
-/* Sandboxed preview of a captured file (Phase 19). */
+/* Sandboxed preview of a captured file. */
 .source-mode {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
 }
 
 .preview {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
   height: 100%;
 }
 
 .preview-label {
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-sub);
 }
 
@@ -103,8 +103,7 @@ html[data-phone] .source-meta a {
   flex: 1;
   width: 100%;
   min-height: 360px;
-  border: 1px solid var(--divider);
-  border-radius: var(--radius-menu-item);
+  border: var(--hairline) solid var(--border-control);
   /* Most generated pages assume a white page. */
   background: #ffffff;
 }

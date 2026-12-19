@@ -25,7 +25,7 @@ export const APPEARANCE_COOKIE = "chatui_appearance";
 
 export const DEFAULT_APPEARANCE: Appearance = {
   theme: "system",
-  accent: "orange",
+  accent: "blue",
   uiSize: 14,
   codeSize: 12,
   motion: "system",
